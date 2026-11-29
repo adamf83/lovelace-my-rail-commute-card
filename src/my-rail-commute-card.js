@@ -31,7 +31,7 @@ import './editor.js'; // Import editor to bundle it
 import './favourites-card.js'; // Registers the separate favourites card
 
 console.info(
-  '%c MY-RAIL-COMMUTE-CARD \n%c Version 1.0.13 ',
+  '%c MY-RAIL-COMMUTE-CARD \n%c Version 1.0.14 ',
   'color: cyan; font-weight: bold; background: black',
   'color: white; font-weight: bold; background: dimgray',
 );
@@ -60,6 +60,7 @@ class MyRailCommuteCard extends TrainDetailsMixin(LitElement) {
       _drAttrs: { type: Object },
       _drCount: { type: Number },
       _drBusy: { type: Object },
+      _drAllBusy: { type: String },
       _drExpanded: { type: Object },
       _drDetails: { type: Object },
       _drError: { type: String },
@@ -104,6 +105,7 @@ class MyRailCommuteCard extends TrainDetailsMixin(LitElement) {
     this._drDepartures = new Set(); // today's claimable scheduled departures (chip fallback)
     this._drPending = [];       // live journeys that become claimable once they finish
     this._drBusy = new Set();   // claim keys with a service call in flight
+    this._drAllBusy = null;     // 'mark_delay_repay_claimed' | 'dismiss_delay_repay' | null
     this._drExpanded = new Set(); // claim keys whose service details are showing
     this._drDetails = {};       // claim key -> { status: 'loading'|'ready'|'error', claim, error }
     this._drError = '';
@@ -743,6 +745,60 @@ class MyRailCommuteCard extends TrainDetailsMixin(LitElement) {
     }
   }
 
+  // The claims sensor attribute only ever lists the most recent 30 journeys
+  // (claims_truncated), so a "clear everything" action can't work from what
+  // the card already has - it has to ask the integration for the full list
+  // of keys first, then act on all of them. get_delay_repay_claims returns
+  // every matching journey, not just the latest 30.
+  async _delayRepayFetchAllClaims(entryId, includeHandled) {
+    const result = await this._hass.callWS({
+      type: 'call_service',
+      domain: 'my_rail_commute',
+      service: 'get_delay_repay_claims',
+      service_data: { entry_id: entryId, include_handled: includeHandled },
+      return_response: true,
+    });
+    return (result && result.response && Array.isArray(result.response.claims))
+      ? result.response.claims
+      : [];
+  }
+
+  // Clears every outstanding claim or delay for the whole commute in one
+  // call, regardless of how many that is or whether the card has even seen
+  // them yet. Claiming only ever covers frozen, actionable claims (a live
+  // delay isn't claimable until it finishes); dismissing covers both, since
+  // dismissing doesn't require a journey to have finished.
+  async _delayRepayBulkActionAll(service) {
+    if (!this._hass || this._drAllBusy) return;
+
+    const entryId = this._resolveDelayRepayEntryId();
+    if (!entryId) {
+      this._drError = 'Could not find the commute\'s config entry. Update the My Rail Commute integration to the latest version.';
+      return;
+    }
+
+    this._drError = '';
+    this._drAllBusy = service;
+    try {
+      const wantPending = service === 'dismiss_delay_repay';
+      const all = await this._delayRepayFetchAllClaims(entryId, wantPending);
+      const keys = all
+        .filter((c) => c.status === 'eligible' || (wantPending && c.status === 'pending'))
+        .map((c) => c.key);
+      if (keys.length) {
+        await this._hass.callService('my_rail_commute', service, {
+          entry_id: entryId,
+          journeys: keys,
+        });
+      }
+    } catch (err) {
+      const reason = (err && err.message) ? err.message : 'unknown error';
+      this._drError = `Could not ${service === 'dismiss_delay_repay' ? 'dismiss' : 'mark as claimed'} all: ${reason}`;
+    } finally {
+      this._drAllBusy = null;
+    }
+  }
+
   // Only plain web links are rendered, so a bad attribute can't inject a
   // javascript: or data: URL.
   _safeClaimUrl(url) {
@@ -772,13 +828,37 @@ class MyRailCommuteCard extends TrainDetailsMixin(LitElement) {
     const hasEstimated = claims.concat(pending).some(c => c.confirmation === 'estimated');
     const deadline = attrs.oldest_claim_deadline;
     const groups = this._groupClaimsByService(claims, pending);
+    // Totals, not the truncated arrays above - this is what the bulk actions
+    // below actually clear, however many journeys that turns out to be.
+    const pendingTotal = typeof attrs.pending_count === 'number' ? attrs.pending_count : pending.length;
+    const showClaimAll = this._drCount > 1;
+    const showDismissAll = this._drCount + pendingTotal > 1;
 
     return html`
       <div class="delay-repay-panel">
         <div class="delay-repay-header">
-          <span class="delay-repay-count">${this._drCount} to claim${pending.length ? ` · ${pending.length} in progress` : ''}</span>
+          <span class="delay-repay-count">${this._drCount} to claim${pendingTotal ? ` · ${pendingTotal} in progress` : ''}</span>
           ${deadline ? html`<span class="delay-repay-deadline">claim by ${this._formatHistoryDate(deadline)}</span>` : ''}
         </div>
+
+        ${showClaimAll || showDismissAll ? html`
+          <div class="delay-repay-bulk-all">
+            ${showClaimAll ? html`
+              <button
+                class="dr-btn dr-btn-primary"
+                ?disabled="${!!this._drAllBusy}"
+                @click="${() => this._delayRepayBulkActionAll('mark_delay_repay_claimed')}"
+              >Claim all (${this._drCount})</button>
+            ` : ''}
+            ${showDismissAll ? html`
+              <button
+                class="dr-btn"
+                ?disabled="${!!this._drAllBusy}"
+                @click="${() => this._delayRepayBulkActionAll('dismiss_delay_repay')}"
+              >Dismiss all (${this._drCount + pendingTotal})</button>
+            ` : ''}
+          </div>
+        ` : ''}
 
         ${attrs.claims_truncated ? html`
           <div class="delay-repay-note">Showing the latest ${claims.length} of ${this._drCount} journeys.</div>

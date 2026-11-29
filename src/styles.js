@@ -1096,6 +1096,13 @@ export const styles = css`
     font-weight: 600;
   }
 
+  .delay-repay-bulk-all {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
   .delay-repay-deadline,
   .delay-repay-note {
     font-size: 0.78rem;
