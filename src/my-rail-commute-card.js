@@ -31,7 +31,7 @@ import './editor.js'; // Import editor to bundle it
 import './favourites-card.js'; // Registers the separate favourites card
 
 console.info(
-  '%c MY-RAIL-COMMUTE-CARD \n%c Version 1.0.12 ',
+  '%c MY-RAIL-COMMUTE-CARD \n%c Version 1.0.13 ',
   'color: cyan; font-weight: bold; background: black',
   'color: white; font-weight: bold; background: dimgray',
 );
@@ -683,14 +683,19 @@ class MyRailCommuteCard extends TrainDetailsMixin(LitElement) {
     }
   }
 
-  // Groups outstanding claims by the recurring scheduled train (leg, origin,
-  // destination and departure time) rather than by day, since the service ID
-  // a claim is keyed on is day-specific - claims for the same habitual train
-  // build up across many days under one group.
-  _groupClaimsByService(claims) {
+  // Groups outstanding claims and in-progress delays by the recurring
+  // scheduled train (leg, origin, destination and departure time) rather
+  // than by day, since the service ID a claim is keyed on is day-specific -
+  // claims and delays for the same habitual train build up across many days
+  // under one group.
+  _serviceGroupKey(claim) {
+    return `${claim.leg ?? 1}|${claim.origin}|${claim.destination}|${claim.scheduled_departure}`;
+  }
+
+  _groupClaimsByService(claims, pending) {
     const groups = new Map();
-    for (const claim of claims) {
-      const groupKey = `${claim.leg ?? 1}|${claim.origin}|${claim.destination}|${claim.scheduled_departure}`;
+    const groupFor = (claim) => {
+      const groupKey = this._serviceGroupKey(claim);
       let group = groups.get(groupKey);
       if (!group) {
         group = {
@@ -699,11 +704,14 @@ class MyRailCommuteCard extends TrainDetailsMixin(LitElement) {
           destination: claim.destination,
           scheduled_departure: claim.scheduled_departure,
           claims: [],
+          pending: [],
         };
         groups.set(groupKey, group);
       }
-      group.claims.push(claim);
-    }
+      return group;
+    };
+    for (const claim of claims) groupFor(claim).claims.push(claim);
+    for (const claim of pending) groupFor(claim).pending.push(claim);
     return Array.from(groups.values());
   }
 
@@ -763,7 +771,7 @@ class MyRailCommuteCard extends TrainDetailsMixin(LitElement) {
     const pending = this._drPending || [];
     const hasEstimated = claims.concat(pending).some(c => c.confirmation === 'estimated');
     const deadline = attrs.oldest_claim_deadline;
-    const groups = this._groupClaimsByService(claims);
+    const groups = this._groupClaimsByService(claims, pending);
 
     return html`
       <div class="delay-repay-panel">
@@ -786,39 +794,51 @@ class MyRailCommuteCard extends TrainDetailsMixin(LitElement) {
           <div class="delay-repay-empty">Nothing to claim - you're all caught up</div>
         ` : ''}
         ${groups.map(group => this._renderClaimGroup(group))}
-        ${pending.length ? html`
-          <div class="delay-repay-note">In progress - claimable once the journey has finished:</div>
-          ${pending.map(claim => this._renderClaimRow(claim, true))}
-        ` : ''}
       </div>
     `;
   }
 
   _renderClaimGroup(group) {
-    const showBulk = group.claims.length > 1;
-    const busy = group.claims.some(c => this._drBusy.has(c.key));
+    const eligible = group.claims;
+    const inProgress = group.pending;
+    // Claiming only ever applies to frozen, actionable claims - a live delay
+    // isn't claimable until it finishes. Dismissing has no such restriction,
+    // so "Dismiss all" can clear every outstanding delay against the
+    // service, finished or not.
+    const showClaimAll = eligible.length > 1;
+    const showDismissAll = eligible.length + inProgress.length > 1;
+    const claimBusy = eligible.some(c => this._drBusy.has(c.key));
+    const dismissBusy = eligible.concat(inProgress).some(c => this._drBusy.has(c.key));
 
     return html`
       <div class="delay-repay-group">
-        ${showBulk ? html`
+        ${showClaimAll || showDismissAll ? html`
           <div class="delay-repay-group-header">
             <span class="dr-group-route">${group.origin} → ${group.destination} · ${formatTime(group.scheduled_departure)}</span>
-            <span class="dr-group-count">${group.claims.length} outstanding against this service</span>
+            <span class="dr-group-count">${eligible.length + inProgress.length} outstanding against this service</span>
             <div class="delay-repay-group-actions">
-              <button
-                class="dr-btn dr-btn-primary"
-                ?disabled="${busy}"
-                @click="${() => this._delayRepayBulkAction('mark_delay_repay_claimed', group.claims)}"
-              >Claim all (${group.claims.length})</button>
-              <button
-                class="dr-btn"
-                ?disabled="${busy}"
-                @click="${() => this._delayRepayBulkAction('dismiss_delay_repay', group.claims)}"
-              >Dismiss all (${group.claims.length})</button>
+              ${showClaimAll ? html`
+                <button
+                  class="dr-btn dr-btn-primary"
+                  ?disabled="${claimBusy}"
+                  @click="${() => this._delayRepayBulkAction('mark_delay_repay_claimed', eligible)}"
+                >Claim all (${eligible.length})</button>
+              ` : ''}
+              ${showDismissAll ? html`
+                <button
+                  class="dr-btn"
+                  ?disabled="${dismissBusy}"
+                  @click="${() => this._delayRepayBulkAction('dismiss_delay_repay', eligible.concat(inProgress))}"
+                >Dismiss all (${eligible.length + inProgress.length})</button>
+              ` : ''}
             </div>
           </div>
         ` : ''}
-        ${group.claims.map(claim => this._renderClaimRow(claim))}
+        ${eligible.map(claim => this._renderClaimRow(claim))}
+        ${inProgress.length ? html`
+          <div class="delay-repay-note">In progress - claimable once the journey has finished:</div>
+          ${inProgress.map(claim => this._renderClaimRow(claim, true))}
+        ` : ''}
       </div>
     `;
   }
