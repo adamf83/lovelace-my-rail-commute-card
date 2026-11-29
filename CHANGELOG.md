@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [1.0.14] - 2026-11-29
+
+### Added
+- Delay Repay panel: a whole-commute **Claim all** / **Dismiss all** action next to the outstanding count, for when claims build up across many different departure times rather than one repeating service (for example a frequent all-day route). It fetches the full outstanding list from the integration rather than just the latest 30 shown in the panel, so it clears every outstanding claim (and, for Dismiss all, every in-progress delay) for the commute in one click - not only the ones currently visible (refs adamf83/my-rail-commute issue 221)
+
 ## [1.0.13] - 2026-11-29
 
 ### Changed
