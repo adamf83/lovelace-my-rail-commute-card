@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [1.0.13] - 2026-11-29
+
+### Changed
+- Delay Repay panel: **Dismiss all** on a service group now also clears that service's in-progress ("in progress - claimable once the journey has finished") delays, not just its frozen claims, so it dismisses every outstanding delay against the service in one action. **Claim all** stays limited to frozen claims, since a live delay isn't claimable until it finishes. A service with only in-progress delays (no frozen claims yet) now gets a group header too, once it has more than one (refs adamf83/my-rail-commute issue 221)
+
 ## [1.0.12] - 2026-11-29
 
 ### Added
