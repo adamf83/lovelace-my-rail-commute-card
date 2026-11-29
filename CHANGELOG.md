@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [1.0.12] - 2026-11-29
+
+### Added
+- Delay Repay panel: outstanding claims are grouped by the recurring scheduled train (origin, destination, departure time) instead of by day, and a group with more than one outstanding claim gets **Claim all (N)** / **Dismiss all (N)** buttons that act on every claim in the group at once (refs adamf83/my-rail-commute issue 221)
+
 ## [1.0.11] - 2026-10-18
 
 ### Added

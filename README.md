@@ -308,6 +308,7 @@ show_delay_repay: true
 - **Panel**: lists unclaimed journeys, newest first, with date and scheduled time, route, delay (coloured) or "Cancelled", and operator. The header shows the count and the "claim by" date of the oldest unclaimed journey, plus a hint when the list is truncated to the latest 30. If a journey has a claim link it is shown as "Claim online" (http/https only, opens in a new tab). When nothing is outstanding it shows "Nothing to claim - you're all caught up".
 - **Estimated entries**: rows marked `estimated` were recorded from live data and may differ from the official record, so verify them before claiming.
 - **Actions**: each row has **Mark claimed** and **Dismiss** buttons, which call the integration services `my_rail_commute.mark_delay_repay_claimed` and `my_rail_commute.dismiss_delay_repay` with `entry_id` (from the claims sensor) and the row's `journeys: [key]`. Buttons are disabled while the call is running, and an error is shown if it fails.
+- **Claim all / Dismiss all**: journeys are grouped by the recurring scheduled train (origin, destination and departure time), not by day, since the same habitual service can rack up several outstanding claims across different dates. When a group has more than one outstanding claim, a header above it shows the route, departure time and count, with **Claim all (N)** and **Dismiss all (N)** buttons that call the same services with every claim key in that group at once.
 
 ## Favourites Card
 
