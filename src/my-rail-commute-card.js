@@ -31,7 +31,7 @@ import './editor.js'; // Import editor to bundle it
 import './favourites-card.js'; // Registers the separate favourites card
 
 console.info(
-  '%c MY-RAIL-COMMUTE-CARD \n%c Version 1.0.11 ',
+  '%c MY-RAIL-COMMUTE-CARD \n%c Version 1.0.12 ',
   'color: cyan; font-weight: bold; background: black',
   'color: white; font-weight: bold; background: dimgray',
 );
@@ -683,6 +683,58 @@ class MyRailCommuteCard extends TrainDetailsMixin(LitElement) {
     }
   }
 
+  // Groups outstanding claims by the recurring scheduled train (leg, origin,
+  // destination and departure time) rather than by day, since the service ID
+  // a claim is keyed on is day-specific - claims for the same habitual train
+  // build up across many days under one group.
+  _groupClaimsByService(claims) {
+    const groups = new Map();
+    for (const claim of claims) {
+      const groupKey = `${claim.leg ?? 1}|${claim.origin}|${claim.destination}|${claim.scheduled_departure}`;
+      let group = groups.get(groupKey);
+      if (!group) {
+        group = {
+          key: groupKey,
+          origin: claim.origin,
+          destination: claim.destination,
+          scheduled_departure: claim.scheduled_departure,
+          claims: [],
+        };
+        groups.set(groupKey, group);
+      }
+      group.claims.push(claim);
+    }
+    return Array.from(groups.values());
+  }
+
+  async _delayRepayBulkAction(service, claims) {
+    if (!this._hass) return;
+    const keys = claims.map((c) => c.key).filter((k) => !this._drBusy.has(k));
+    if (!keys.length) return;
+
+    const entryId = this._resolveDelayRepayEntryId();
+    if (!entryId) {
+      this._drError = 'Could not find the commute\'s config entry. Update the My Rail Commute integration to the latest version.';
+      return;
+    }
+
+    this._drError = '';
+    this._drBusy = new Set([...this._drBusy, ...keys]);
+    try {
+      await this._hass.callService('my_rail_commute', service, {
+        entry_id: entryId,
+        journeys: keys,
+      });
+    } catch (err) {
+      const reason = (err && err.message) ? err.message : 'unknown error';
+      this._drError = `Could not ${service === 'dismiss_delay_repay' ? 'dismiss' : 'mark as claimed'} all: ${reason}`;
+    } finally {
+      const next = new Set(this._drBusy);
+      keys.forEach((k) => next.delete(k));
+      this._drBusy = next;
+    }
+  }
+
   // Only plain web links are rendered, so a bad attribute can't inject a
   // javascript: or data: URL.
   _safeClaimUrl(url) {
@@ -711,6 +763,7 @@ class MyRailCommuteCard extends TrainDetailsMixin(LitElement) {
     const pending = this._drPending || [];
     const hasEstimated = claims.concat(pending).some(c => c.confirmation === 'estimated');
     const deadline = attrs.oldest_claim_deadline;
+    const groups = this._groupClaimsByService(claims);
 
     return html`
       <div class="delay-repay-panel">
@@ -732,11 +785,40 @@ class MyRailCommuteCard extends TrainDetailsMixin(LitElement) {
         ${claims.length === 0 && pending.length === 0 ? html`
           <div class="delay-repay-empty">Nothing to claim - you're all caught up</div>
         ` : ''}
-        ${claims.map(claim => this._renderClaimRow(claim))}
+        ${groups.map(group => this._renderClaimGroup(group))}
         ${pending.length ? html`
           <div class="delay-repay-note">In progress - claimable once the journey has finished:</div>
           ${pending.map(claim => this._renderClaimRow(claim, true))}
         ` : ''}
+      </div>
+    `;
+  }
+
+  _renderClaimGroup(group) {
+    const showBulk = group.claims.length > 1;
+    const busy = group.claims.some(c => this._drBusy.has(c.key));
+
+    return html`
+      <div class="delay-repay-group">
+        ${showBulk ? html`
+          <div class="delay-repay-group-header">
+            <span class="dr-group-route">${group.origin} → ${group.destination} · ${formatTime(group.scheduled_departure)}</span>
+            <span class="dr-group-count">${group.claims.length} outstanding against this service</span>
+            <div class="delay-repay-group-actions">
+              <button
+                class="dr-btn dr-btn-primary"
+                ?disabled="${busy}"
+                @click="${() => this._delayRepayBulkAction('mark_delay_repay_claimed', group.claims)}"
+              >Claim all (${group.claims.length})</button>
+              <button
+                class="dr-btn"
+                ?disabled="${busy}"
+                @click="${() => this._delayRepayBulkAction('dismiss_delay_repay', group.claims)}"
+              >Dismiss all (${group.claims.length})</button>
+            </div>
+          </div>
+        ` : ''}
+        ${group.claims.map(claim => this._renderClaimRow(claim))}
       </div>
     `;
   }

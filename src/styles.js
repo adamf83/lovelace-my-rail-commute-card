@@ -817,7 +817,8 @@ export const styles = css`
   }
 
   ha-card.departure-board .dr-details,
-  ha-card.departure-board .dr-summary:hover {
+  ha-card.departure-board .dr-summary:hover,
+  ha-card.departure-board .delay-repay-group-header {
     background: #1a1a1a;
   }
 
@@ -1118,6 +1119,40 @@ export const styles = css`
     color: var(--secondary-text-color, #757575);
     text-align: center;
     padding: 8px 0;
+  }
+
+  .delay-repay-group {
+    margin-top: 4px;
+  }
+
+  .delay-repay-group-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 10px;
+    padding: 6px 8px;
+    margin-top: 6px;
+    border-radius: 4px;
+    background: var(--card-background-color, #fff);
+  }
+
+  .dr-group-route {
+    font-weight: 600;
+    flex: 1 1 160px;
+    min-width: 0;
+  }
+
+  .dr-group-count {
+    font-size: 0.78rem;
+    color: var(--secondary-text-color, #757575);
+  }
+
+  .delay-repay-group-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    width: 100%;
+    margin-top: 2px;
   }
 
   .delay-repay-row {
