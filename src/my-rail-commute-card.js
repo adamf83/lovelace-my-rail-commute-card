@@ -41,7 +41,7 @@ import './editor.js'; // Import editor to bundle it
 import './favourites-card.js'; // Registers the separate favourites card
 
 console.info(
-  '%c MY-RAIL-COMMUTE-CARD \n%c Version 1.0.14 ',
+  '%c MY-RAIL-COMMUTE-CARD \n%c Version 1.0.13 ',
   'color: cyan; font-weight: bold; background: black',
   'color: white; font-weight: bold; background: dimgray',
 );
