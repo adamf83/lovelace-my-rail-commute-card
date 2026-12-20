@@ -10,6 +10,7 @@ import {
   normalizeTrains,
 } from './utils.js';
 import { TrainDetailsMixin } from './train-details.js';
+import { leaveByFavouriteEntityId, parseLeaveBy, renderLeaveByChip } from './leave-by.js';
 import './favourites-editor.js'; // Import editor to bundle it
 
 /**
@@ -86,6 +87,7 @@ class MyRailCommuteFavouritesCard extends TrainDetailsMixin(LitElement) {
       show_journey_time: false,
       status_icons: true,
       show_route: true,
+      show_leave_by: false,
       ...config,
     };
   }
@@ -283,6 +285,11 @@ class MyRailCommuteFavouritesCard extends TrainDetailsMixin(LitElement) {
     const reason = this.config.show_delay_reason !== false ? getDisruptionReason(train) : '';
     const showCallingPoints = this.config.show_calling_points === true && train.calling_points?.length;
     const showJourneyTime = this.config.show_journey_time === true && train.journey_duration;
+    // Only a train still to come has a time to leave for
+    const leaveBy = this.config.show_leave_by === true
+      && (fav.state === 'upcoming' || fav.state === 'scheduled')
+      ? parseLeaveBy(this.hass?.states?.[leaveByFavouriteEntityId(this._baseName(), fav.scheduled_departure)])
+      : null;
 
     return html`
       <div
@@ -300,7 +307,7 @@ class MyRailCommuteFavouritesCard extends TrainDetailsMixin(LitElement) {
           </div>
           ${showDestination ? html`<div class="train-destination">→ ${fav.destination}</div>` : ''}
           ${showPlatform ? html`<div class="train-platform">${formatPlatform(fav.platform)}</div>` : ''}
-          <div class="train-status">${statusIcon} ${label}</div>
+          <div class="train-status">${statusIcon} ${label}${renderLeaveByChip(leaveBy, this.hass)}</div>
         </div>
         <div class="train-details">
           ${showOperator ? html`<span class="operator">${fav.operator}</span>` : ''}

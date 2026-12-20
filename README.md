@@ -181,6 +181,7 @@ colors:
 | `show_history_panel` | boolean | false | Show reliability statistics toggle in the card footer |
 | `history_days` | number | 7 | Days of history to display in the statistics panel (max 30) |
 | `show_delay_repay` | boolean | false | Show the Delay Repay claim assistant: footer button with badge, claims panel and a "Claim" chip on late/cancelled trains (requires the integration's Delay Repay tracking) |
+| `show_leave_by` | boolean | false | Show Leave By times: a banner with a countdown to when you must leave for the next catchable train, and a "Leave by" chip on each train (requires the integration's Leave by sensors) |
 | `disruption_entity` | string | - | Binary sensor for disruption detection |
 | `status_entity` | string | - | Status sensor entity (auto-discovered by naming convention) |
 | `refresh_interval` | number | 60 | Seconds between updates |
@@ -293,6 +294,22 @@ The best and worst performing days in the window are highlighted at the bottom o
 
 > **Requires** the `*_historical_reliability` and `*_historical_delays` sensors from the My Rail Commute integration. If those sensors haven't populated yet, the panel shows a "No reliability data available yet" message.
 
+### Leave By
+
+Requires **Leave by** to be turned on in the My Rail Commute integration options (**Configure** → **Leave by**). It is off in the card by default; with `show_leave_by: false` nothing changes.
+
+```yaml
+type: custom:my-rail-commute-card
+entity: sensor.morning_commute_summary
+show_leave_by: true
+```
+
+- **Banner**: under the header, "Leave by 07:42 in 12 min for the 08:15", read from `sensor.{commute_name}_next_leave_by`. The countdown updates every 30 seconds. It turns amber within 5 minutes and red once it is time to go. It is hidden when there is no train you can still catch.
+- **Chip**: each train gets a "Leave by HH:MM" chip, read from `sensor.{commute_name}_train_{n}_leave_by`, in the full, compact, board and next-only views. A car icon means a live travel-time sensor is in use and a walking icon means the fixed time. A `~` and dashed border mean the board gave no new time (for example "Delayed"), so the scheduled time was used. A struck-through chip means the time has passed. Cancelled and departed trains have no chip.
+- **Multi-leg journeys**: Leave By applies to the first leg only, so only leg 1 shows chips.
+- **Favourites card**: set `show_leave_by: true` on `my-rail-commute-favourites-card` to show a chip on each favourite that is still to come, read from `sensor.{commute_name}_favourite_{hh}_{mm}_leave_by`. The banner is not shown there.
+- If the sensors are not found the card shows nothing extra and logs one console warning.
+
 ### Delay Repay Claim Assistant
 
 Requires **Track Delay Repay claims** to be enabled in the My Rail Commute integration options. It is off in the card by default; with `show_delay_repay: false` nothing changes.
@@ -329,6 +346,7 @@ show_delay_reason: true  # optional, default true
 show_calling_points: false  # optional, default false
 max_calling_points: 3    # optional, default 3
 show_journey_time: false # optional, default false
+show_leave_by: false     # optional, default false (needs the integration's Leave by sensors)
 status_icons: true       # optional, default true
 tap_action:              # optional, default train-details (also more-info, url, navigate, none)
   action: train-details

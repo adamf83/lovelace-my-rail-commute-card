@@ -1,0 +1,13 @@
+# Leave By: a countdown banner plus a "Leave by" chip on each train.
+# Needs "Leave by" turned on in the My Rail Commute integration options.
+type: vertical-stack
+cards:
+  - type: custom:my-rail-commute-card
+    entity: sensor.morning_commute_summary
+    title: Morning commute
+    show_leave_by: true
+
+  - type: custom:my-rail-commute-favourites-card
+    entity: sensor.morning_commute_summary
+    title: My usual trains
+    show_leave_by: true

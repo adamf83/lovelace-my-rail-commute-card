@@ -165,6 +165,14 @@ class MyRailCommuteFavouritesCardEditor extends LitElement {
           </ha-formfield>
         </div>
         <div class="option">
+          <ha-formfield label="Show Leave By times">
+            <ha-switch
+              .checked=${this._config.show_leave_by === true}
+              @change=${(e) => this._update('show_leave_by', e.target.checked)}
+            ></ha-switch>
+          </ha-formfield>
+        </div>
+        <div class="option">
           <ha-formfield label="Status icons">
             <ha-switch
               .checked=${this._config.status_icons !== false}
