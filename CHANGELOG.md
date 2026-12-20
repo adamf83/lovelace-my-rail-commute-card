@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+- Train details dialog: a **Leave by** section (leave-by time with countdown, travel time and whether it is live or fixed, buffer, and the departure it is based on) for trains with a Leave By sensor, on both the main and favourites cards. Needs `show_leave_by: true`
+
 ### Fixed
 - Visual editor: toggle labels showed as blank on recent Home Assistant versions (`ha-formfield` no longer renders its `label`). Toggles now use their own label markup in both card editors
 
