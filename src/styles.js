@@ -316,6 +316,91 @@ export const styles = css`
     color: var(--status-cancelled, #d32f2f);
   }
 
+  /* ==================== LEAVE BY ==================== */
+
+  .leave-by-banner {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    padding: 10px var(--card-padding);
+    background: var(--secondary-background-color, #f5f5f5);
+    color: var(--primary-text-color, #212121);
+    border-left: 4px solid var(--primary-color, #03a9f4);
+  }
+
+  .leave-by-banner ha-icon {
+    --mdc-icon-size: 20px;
+    color: var(--primary-color, #03a9f4);
+  }
+
+  .leave-by-banner strong {
+    font-size: 1.1em;
+  }
+
+  .leave-by-countdown {
+    margin-left: 6px;
+    color: var(--secondary-text-color, #757575);
+  }
+
+  .leave-by-train {
+    margin-left: auto;
+    font-size: 0.85em;
+    color: var(--secondary-text-color, #757575);
+  }
+
+  .leave-by-banner.soon {
+    border-left-color: var(--status-minor-delay, #ff9800);
+  }
+
+  .leave-by-banner.soon ha-icon,
+  .leave-by-banner.soon .leave-by-countdown {
+    color: var(--status-minor-delay, #ff9800);
+  }
+
+  .leave-by-banner.now {
+    border-left-color: var(--status-major-delay, #f44336);
+  }
+
+  .leave-by-banner.now ha-icon,
+  .leave-by-banner.now .leave-by-countdown {
+    color: var(--status-major-delay, #f44336);
+    font-weight: 600;
+  }
+
+  .leave-by-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    margin-left: 6px;
+    padding: 1px 8px;
+    border: 1px solid var(--primary-color, #03a9f4);
+    border-radius: 10px;
+    color: var(--primary-color, #03a9f4);
+    font-size: 0.7rem;
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+
+  .leave-by-chip ha-icon {
+    --mdc-icon-size: 12px;
+  }
+
+  .leave-by-chip.estimated {
+    border-style: dashed;
+  }
+
+  .leave-by-chip.passed {
+    opacity: 0.55;
+    text-decoration: line-through;
+  }
+
+  .next-train-leave-by {
+    margin-top: 6px;
+  }
+
   .not-catchable-badge {
     margin-left: 4px;
     opacity: 0.7;

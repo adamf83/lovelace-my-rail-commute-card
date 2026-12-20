@@ -27,6 +27,16 @@ import {
   getDisruptionReason
 } from './utils.js';
 import { TrainDetailsMixin } from './train-details.js';
+import {
+  leaveByBase,
+  leaveByTrainEntityId,
+  parseLeaveBy,
+  formatLeaveByTime,
+  leaveByMinutesUntil,
+  formatLeaveByCountdown,
+  leaveByTooltip,
+  renderLeaveByChip,
+} from './leave-by.js';
 import './editor.js'; // Import editor to bundle it
 import './favourites-card.js'; // Registers the separate favourites card
 
@@ -71,6 +81,7 @@ class MyRailCommuteCard extends TrainDetailsMixin(LitElement) {
       _connections: { type: Array },
       _journeyFeasible: { type: Boolean },
       _trainDetailsTrain: { type: Object },
+      _lb: { type: Object },
     };
   }
 
@@ -118,6 +129,9 @@ class MyRailCommuteCard extends TrainDetailsMixin(LitElement) {
     this._connections = [];
     this._journeyFeasible = true;
     this._trainDetailsTrain = null;
+    this._lb = { next: null, byTrainId: {} }; // Leave By sensor readings
+    this._lbWarned = false;
+    this._lbTimer = null;
   }
 
   setConfig(config) {
@@ -151,6 +165,7 @@ class MyRailCommuteCard extends TrainDetailsMixin(LitElement) {
       show_history_panel: false,
       history_days: 7,
       show_delay_repay: false,
+      show_leave_by: false,
       group_by_destination: true,
       show_connection_details: true,
       show_non_catchable_indicator: true,
@@ -371,6 +386,9 @@ class MyRailCommuteCard extends TrainDetailsMixin(LitElement) {
     // Auto-discover the Delay Repay sensors when the claim assistant is enabled
     this._discoverDelayRepay(hass, activeEntityId);
 
+    // Auto-discover the Leave By sensors when enabled
+    this._discoverLeaveBy(hass, activeEntityId);
+
     // Filter trains
     if (this._trains && this._trains.length > 0) {
       this._trains = filterTrains(this._trains, this.config);
@@ -439,6 +457,84 @@ class MyRailCommuteCard extends TrainDetailsMixin(LitElement) {
   _toggleDelayRepayPanel() {
     this._delayRepayPanelOpen = !this._delayRepayPanelOpen;
     this._drError = '';
+  }
+
+  // ==================== LEAVE BY ====================
+
+  _discoverLeaveBy(hass, activeEntityId) {
+    if (!this.config.show_leave_by) {
+      this._lb = { next: null, byTrainId: {} };
+      this._stopLeaveByTimer();
+      return;
+    }
+
+    const base = leaveByBase(activeEntityId);
+    const nextId = `sensor.${base}_next_leave_by`;
+    const next = parseLeaveBy(hass.states[nextId]);
+
+    if (!hass.states[nextId] && !this._lbWarned) {
+      this._lbWarned = true;
+      console.warn(
+        'my-rail-commute-card: show_leave_by is enabled but no Leave By sensors were found.',
+        `Expected: ${nextId}`,
+        '(enable "Leave by" in the integration options)'
+      );
+    }
+
+    // Leave By sensors exist for the first leg only
+    const byTrainId = {};
+    const trains = this._isMultiLeg
+      ? ((this._legs[0] && this._legs[0].services) || [])
+      : (this._trains || []);
+    for (const train of trains) {
+      const id = leaveByTrainEntityId(train.train_id);
+      const info = id ? parseLeaveBy(hass.states[id]) : null;
+      if (info) byTrainId[train.train_id] = info;
+    }
+
+    this._lb = { next, byTrainId };
+    this._startLeaveByTimer();
+  }
+
+  // The countdown moves between sensor updates, so redraw every 30 seconds
+  _startLeaveByTimer() {
+    if (this._lbTimer || !this.isConnected) return;
+    this._lbTimer = setInterval(() => this.requestUpdate(), 30000);
+  }
+
+  _stopLeaveByTimer() {
+    if (this._lbTimer) {
+      clearInterval(this._lbTimer);
+      this._lbTimer = null;
+    }
+  }
+
+  connectedCallback() {
+    super.connectedCallback();
+    if (this.config && this.config.show_leave_by) this._startLeaveByTimer();
+  }
+
+  _renderLeaveByChipFor(train) {
+    if (this.config.show_leave_by !== true) return '';
+    return renderLeaveByChip(this._lb.byTrainId[train.train_id], this._hass);
+  }
+
+  _renderLeaveByBanner() {
+    if (this.config.show_leave_by !== true) return '';
+    const info = this._lb.next;
+    if (!info) return '';
+
+    const minutes = leaveByMinutesUntil(info.at);
+    return html`
+      <div class="leave-by-banner ${minutes <= 0 ? 'now' : minutes <= 5 ? 'soon' : ''}" title="${leaveByTooltip(info)}">
+        <ha-icon icon="${info.source === 'live' ? 'mdi:car-clock' : 'mdi:walk'}"></ha-icon>
+        <span class="leave-by-text">
+          Leave by <strong>${info.confirmed ? '' : '~'}${formatLeaveByTime(info.at, this._hass)}</strong>
+          <span class="leave-by-countdown">${formatLeaveByCountdown(minutes)}</span>
+        </span>
+        ${info.departureTime ? html`<span class="leave-by-train">for the ${info.departureTime}</span>` : ''}
+      </div>
+    `;
   }
 
   // ==================== DELAY REPAY ====================
@@ -1423,6 +1519,7 @@ class MyRailCommuteCard extends TrainDetailsMixin(LitElement) {
       <ha-card class="${compactClass}">
         ${this._renderHeader()}
         ${this._renderDisruptionBanner()}
+        ${this._renderLeaveByBanner()}
 
         <div class="card-content">
           ${useGroups
@@ -1477,6 +1574,7 @@ class MyRailCommuteCard extends TrainDetailsMixin(LitElement) {
             ${getStatusText(train)}
             ${showNotCatchable ? html`<span class="not-catchable-badge" title="Won't make the next connection">✂</span>` : ''}
             ${this._renderClaimChip(train)}
+            ${this._renderLeaveByChipFor(train)}
           </div>
         </div>
 
@@ -1558,6 +1656,7 @@ class MyRailCommuteCard extends TrainDetailsMixin(LitElement) {
           ${this.config.status_icons !== false ? html`<span class="status-icon">${getStatusIcon(train)}</span>` : ''}
           ${train.delay_minutes > 0 ? html`<span class="delay-text">+${train.delay_minutes}m</span>` : ''}
           ${showNotCatchable ? html`<span class="not-catchable-badge" title="Won't make the next connection">✂</span>` : ''}
+          ${this._renderLeaveByChipFor(train)}
         </span>
       </div>
     `;
@@ -1591,6 +1690,7 @@ class MyRailCommuteCard extends TrainDetailsMixin(LitElement) {
       <ha-card class="${this.config.compact_height ? 'compact-height' : ''}">
         ${this._renderHeader()}
         ${this._renderDisruptionBanner()}
+        ${this._renderLeaveByBanner()}
 
         <div class="card-content compact">
           ${content}
@@ -1618,6 +1718,7 @@ class MyRailCommuteCard extends TrainDetailsMixin(LitElement) {
       <ha-card class="${this.config.compact_height ? 'compact-height' : ''}">
         ${this._renderHeader()}
         ${this._renderDisruptionBanner()}
+        ${this._renderLeaveByBanner()}
 
         <div class="card-content next-only">
           <div class="next-train-time">
@@ -1643,6 +1744,10 @@ class MyRailCommuteCard extends TrainDetailsMixin(LitElement) {
           <div class="next-train-status ${statusClass}">
             ${statusIcon} ${getStatusText(nextTrain)}
           </div>
+
+          ${this._lb.byTrainId[nextTrain.train_id] ? html`
+            <div class="next-train-leave-by">${this._renderLeaveByChipFor(nextTrain)}</div>
+          ` : ''}
 
           ${nextTrain.operator ? html`
             <div class="next-train-operator">
@@ -1681,6 +1786,7 @@ class MyRailCommuteCard extends TrainDetailsMixin(LitElement) {
           DEPARTURES  ${this._origin || ''}
         </div>
         ${this._renderDisruptionBanner()}
+        ${this._renderLeaveByBanner()}
 
         <div class="board-content">
           <div class="board-table">
@@ -1713,6 +1819,7 @@ class MyRailCommuteCard extends TrainDetailsMixin(LitElement) {
                   </span>
                   <span class="col-status">
                     ${getBoardStatus(train)}${showJourneyTime && train.journey_duration ? ` · ${formatDuration(train.journey_duration, true)}${train.journey_time_approx ? '*' : ''}` : ''}
+                    ${this._renderLeaveByChipFor(train)}
                   </span>
                 </div>
               `;
@@ -1745,6 +1852,7 @@ class MyRailCommuteCard extends TrainDetailsMixin(LitElement) {
       <ha-card class="${compactClass}">
         ${this._renderHeader()}
         ${this._renderDisruptionBanner()}
+        ${this._renderLeaveByBanner()}
         ${this._renderJourneyInfeasibleBanner()}
 
         <div class="card-content ${view === 'compact' ? 'compact' : ''}">
@@ -1837,6 +1945,7 @@ class MyRailCommuteCard extends TrainDetailsMixin(LitElement) {
           DEPARTURES  ${this._origin || ''}
         </div>
         ${this._renderDisruptionBanner()}
+        ${this._renderLeaveByBanner()}
         ${this._renderJourneyInfeasibleBanner()}
 
         <div class="board-content">
@@ -1869,6 +1978,7 @@ class MyRailCommuteCard extends TrainDetailsMixin(LitElement) {
                   </span>
                   <span class="col-status">
                     ${getBoardStatus(train)}${showJourneyTime && train.journey_duration ? ` · ${formatDuration(train.journey_duration, true)}${train.journey_time_approx ? '*' : ''}` : ''}
+                    ${this._renderLeaveByChipFor(train)}
                   </span>
                 </div>
               `)}
@@ -2058,6 +2168,7 @@ class MyRailCommuteCard extends TrainDetailsMixin(LitElement) {
 
   disconnectedCallback() {
     super.disconnectedCallback();
+    this._stopLeaveByTimer();
     if (this._toastTimer) {
       clearTimeout(this._toastTimer);
       this._toastTimer = null;

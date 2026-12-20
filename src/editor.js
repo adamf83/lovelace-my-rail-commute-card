@@ -395,6 +395,20 @@ class MyRailCommuteCardEditor extends LitElement {
 
         <div class="info">When enabled, a cash-refund button with a badge appears in the footer, and late or cancelled trains get a "Claim" chip. Tap the button to review unclaimed journeys and mark them claimed or dismissed. Requires "Track Delay Repay claims" to be turned on in the integration options.</div>
 
+        <!-- Leave By -->
+        <div class="section-header">Leave By</div>
+
+        <div class="switches">
+          <ha-formfield label="Show Leave By times">
+            <ha-switch
+              .checked=${this._config.show_leave_by === true}
+              @change=${this._toggleChanged('show_leave_by')}
+            ></ha-switch>
+          </ha-formfield>
+        </div>
+
+        <div class="info">When enabled, a banner shows when you need to leave for the next train you can catch, with a countdown, and each train gets a "Leave by" chip. Requires "Leave by" to be turned on in the integration options.</div>
+
         <!-- Advanced Options -->
         <div class="section-header">Advanced Options</div>
 

@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-20
+
+### Added
+- Leave By support (opt-in via `show_leave_by`): a banner under the header counts down to the latest moment you can leave and still catch the next train you can catch, and each train gets a "Leave by HH:MM" chip (full, compact, board and next-only views, and leg 1 of multi-leg journeys). A car icon means a live travel-time sensor is in use, a walking icon the fixed time, a `~` and dashed border mean the board gave no new time, and a struck-through chip means the time has passed. The favourites card gets the same chip via its own `show_leave_by` option. Needs Leave by turned on in the integration options
+- Visual editor toggles for `show_leave_by` in both cards
+
 ## [1.0.14] - 2026-11-29
 
 ### Added
