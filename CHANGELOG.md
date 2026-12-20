@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Changed
+- Leave By banner: the train it is for now sits in the main text ("Leave by **15:26** for the **15:46** in 6 min") instead of small grey text at the far right, so it no longer reads as belonging to the row directly beneath it
+
 ## [1.0.13] - 2026-12-20
 
 ### Added

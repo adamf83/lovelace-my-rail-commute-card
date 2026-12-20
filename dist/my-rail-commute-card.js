@@ -359,12 +359,6 @@ const w=globalThis,x=t=>t,k=w.trustedTypes,C=k?k.createPolicy("lit-html",{create
     color: var(--secondary-text-color, #757575);
   }
 
-  .leave-by-train {
-    margin-left: auto;
-    font-size: 0.85em;
-    color: var(--secondary-text-color, #757575);
-  }
-
   .leave-by-banner.soon {
     border-left-color: var(--status-minor-delay, #ff9800);
   }
@@ -2697,9 +2691,9 @@ const w=globalThis,x=t=>t,k=w.trustedTypes,C=k?k.createPolicy("lit-html",{create
         <ha-icon icon="${"live"===t.source?"mdi:car-clock":"mdi:walk"}"></ha-icon>
         <span class="leave-by-text">
           Leave by <strong>${t.confirmed?"":"~"}${Bt(t.at,this._hass)}</strong>
+          ${t.departureTime?U`for the <strong>${t.departureTime}</strong>`:""}
           <span class="leave-by-countdown">${It(e)}</span>
         </span>
-        ${t.departureTime?U`<span class="leave-by-train">for the ${t.departureTime}</span>`:""}
       </div>
     `}_discoverDelayRepay(t,e){if(!this.config.show_delay_repay)return;const i=e.replace("sensor.","").replace("_summary","").replace("_commute_summary",""),a=t.states[`sensor.${i}_delay_repay_claims`],s=t.states[`binary_sensor.${i}_delay_repay_eligible`];a||s||this._drWarned||(this._drWarned=!0,console.warn("my-rail-commute-card: show_delay_repay is enabled but no Delay Repay sensors were found.",`Expected: sensor.${i}_delay_repay_claims / binary_sensor.${i}_delay_repay_eligible`,'(enable "Track Delay Repay claims" in the integration options)')),this._drAttrs=a?a.attributes||{}:null,this._drClaimsEntityId=a?`sensor.${i}_delay_repay_claims`:null;const n=a?parseInt(a.state,10):NaN;this._drCount=Number.isFinite(n)?n:0;const r=this._todayIso(),o=new Set,l=new Set,c=t=>{t&&(t.date&&t.date!==r||(t.service_id&&o.add(String(t.service_id)),t.scheduled_departure&&l.add(String(t.scheduled_departure))))};this._drPending=Array.isArray(this._drAttrs&&this._drAttrs.pending_claims)?this._drAttrs.pending_claims:[],(this._drAttrs&&this._drAttrs.claims||[]).forEach(c),this._drPending.forEach(c),c(s&&s.attributes?s.attributes.latest:null),this._drServiceIds=o,this._drDepartures=l,this._drAvailable=!(!a&&!s)}_todayIso(){const t=new Date,e=t=>String(t).padStart(2,"0");return`${t.getFullYear()}-${e(t.getMonth()+1)}-${e(t.getDate())}`}_isClaimable(t){return!(!0!==this.config.show_delay_repay||!this._drAvailable)&&(!(!t.service_id||!this._drServiceIds.has(String(t.service_id)))||!!t.scheduled_departure&&this._drDepartures.has(String(t.scheduled_departure)))}_renderClaimChip(t){if(!this._isClaimable(t))return"";const e=t.is_cancelled?"Cancelled - may be eligible for Delay Repay. Tap to open the claims panel.":"May be eligible for Delay Repay. Tap to open the claims panel.";return U`
       <button
