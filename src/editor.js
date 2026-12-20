@@ -98,9 +98,17 @@ class MyRailCommuteCardEditor extends LitElement {
         gap: 8px;
       }
 
-      ha-formfield {
-        display: block;
+      .switch-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
         padding: 8px 0;
+      }
+
+      .switch-label {
+        flex: 1;
+        cursor: pointer;
+        color: var(--primary-text-color);
       }
 
       .info {
@@ -109,6 +117,10 @@ class MyRailCommuteCardEditor extends LitElement {
         margin-top: 4px;
       }
     `;
+  }
+
+  _labelClicked(e) {
+    e.currentTarget.parentElement?.querySelector("ha-switch")?.click();
   }
 
   setConfig(config) {
@@ -215,106 +227,120 @@ class MyRailCommuteCardEditor extends LitElement {
         <div class="section-header">Display Options</div>
 
         <div class="switches">
-          <ha-formfield label="Show Card Header">
+          <div class="switch-row">
             <ha-switch
               .checked=${this._config.show_header !== false}
               @change=${this._toggleChanged('show_header')}
             ></ha-switch>
-          </ha-formfield>
+            <span class="switch-label" @click=${this._labelClicked}>Show Card Header</span>
+          </div>
 
-          <ha-formfield label="Show Route Information">
+          <div class="switch-row">
             <ha-switch
               .checked=${this._config.show_route !== false}
               @change=${this._toggleChanged('show_route')}
             ></ha-switch>
-          </ha-formfield>
+            <span class="switch-label" @click=${this._labelClicked}>Show Route Information</span>
+          </div>
 
-          <ha-formfield label="Show Last Updated Time">
+          <div class="switch-row">
             <ha-switch
               .checked=${this._config.show_last_updated === true}
               @change=${this._toggleChanged('show_last_updated')}
             ></ha-switch>
-          </ha-formfield>
+            <span class="switch-label" @click=${this._labelClicked}>Show Last Updated Time</span>
+          </div>
 
-          <ha-formfield label="Show Platform Numbers">
+          <div class="switch-row">
             <ha-switch
               .checked=${this._config.show_platform !== false}
               @change=${this._toggleChanged('show_platform')}
             ></ha-switch>
-          </ha-formfield>
+            <span class="switch-label" @click=${this._labelClicked}>Show Platform Numbers</span>
+          </div>
 
-          <ha-formfield label="Show Train Operator">
+          <div class="switch-row">
             <ha-switch
               .checked=${this._config.show_operator !== false}
               @change=${this._toggleChanged('show_operator')}
             ></ha-switch>
-          </ha-formfield>
+            <span class="switch-label" @click=${this._labelClicked}>Show Train Operator</span>
+          </div>
 
-          <ha-formfield label="Show Calling Points">
+          <div class="switch-row">
             <ha-switch
               .checked=${this._config.show_calling_points === true}
               @change=${this._toggleChanged('show_calling_points')}
             ></ha-switch>
-          </ha-formfield>
+            <span class="switch-label" @click=${this._labelClicked}>Show Calling Points</span>
+          </div>
 
-          <ha-formfield label="Show Delay Reasons">
+          <div class="switch-row">
             <ha-switch
               .checked=${this._config.show_delay_reason !== false}
               @change=${this._toggleChanged('show_delay_reason')}
             ></ha-switch>
-          </ha-formfield>
+            <span class="switch-label" @click=${this._labelClicked}>Show Delay Reasons</span>
+          </div>
 
-          <ha-formfield label="Show Journey Time">
+          <div class="switch-row">
             <ha-switch
               .checked=${this._config.show_journey_time === true}
               @change=${this._toggleChanged('show_journey_time')}
             ></ha-switch>
-          </ha-formfield>
+            <span class="switch-label" @click=${this._labelClicked}>Show Journey Time</span>
+          </div>
 
-          <ha-formfield label="Show Status Icons">
+          <div class="switch-row">
             <ha-switch
               .checked=${this._config.status_icons !== false}
               @change=${this._toggleChanged('status_icons')}
             ></ha-switch>
-          </ha-formfield>
+            <span class="switch-label" @click=${this._labelClicked}>Show Status Icons</span>
+          </div>
 
-          <ha-formfield label="Compact Height Mode">
+          <div class="switch-row">
             <ha-switch
               .checked=${this._config.compact_height === true}
               @change=${this._toggleChanged('compact_height')}
             ></ha-switch>
-          </ha-formfield>
+            <span class="switch-label" @click=${this._labelClicked}>Compact Height Mode</span>
+          </div>
 
-          <ha-formfield label="Show Animations">
+          <div class="switch-row">
             <ha-switch
               .checked=${this._config.show_animations !== false}
               @change=${this._toggleChanged('show_animations')}
             ></ha-switch>
-          </ha-formfield>
+            <span class="switch-label" @click=${this._labelClicked}>Show Animations</span>
+          </div>
 
           ${this._isMultiDestinationSensor() ? html`
-            <ha-formfield label="Group Trains by Destination">
+            <div class="switch-row">
               <ha-switch
                 .checked=${this._config.group_by_destination !== false}
                 @change=${this._toggleChanged('group_by_destination')}
               ></ha-switch>
-            </ha-formfield>
+              <span class="switch-label" @click=${this._labelClicked}>Group Trains by Destination</span>
+            </div>
           ` : ''}
 
           ${this._isMultiLegSensor() ? html`
-            <ha-formfield label="Show Connection Details">
+            <div class="switch-row">
               <ha-switch
                 .checked=${this._config.show_connection_details !== false}
                 @change=${this._toggleChanged('show_connection_details')}
               ></ha-switch>
-            </ha-formfield>
+              <span class="switch-label" @click=${this._labelClicked}>Show Connection Details</span>
+            </div>
 
-            <ha-formfield label="Show Non-Catchable Train Indicator">
+            <div class="switch-row">
               <ha-switch
                 .checked=${this._config.show_non_catchable_indicator !== false}
                 @change=${this._toggleChanged('show_non_catchable_indicator')}
               ></ha-switch>
-            </ha-formfield>
+              <span class="switch-label" @click=${this._labelClicked}>Show Non-Catchable Train Indicator</span>
+            </div>
           ` : ''}
 
         </div>
@@ -323,12 +349,13 @@ class MyRailCommuteCardEditor extends LitElement {
         <div class="section-header">Filtering Options</div>
 
         <div class="switches">
-          <ha-formfield label="Hide On-Time Trains">
+          <div class="switch-row">
             <ha-switch
               .checked=${this._config.hide_on_time_trains === true}
               @change=${this._toggleChanged('hide_on_time_trains')}
             ></ha-switch>
-          </ha-formfield>
+            <span class="switch-label" @click=${this._labelClicked}>Hide On-Time Trains</span>
+          </div>
         </div>
 
         <div class="option">
@@ -357,12 +384,13 @@ class MyRailCommuteCardEditor extends LitElement {
         <div class="section-header">Historical Reliability</div>
 
         <div class="switches">
-          <ha-formfield label="Show History Panel">
+          <div class="switch-row">
             <ha-switch
               .checked=${this._config.show_history_panel === true}
               @change=${this._toggleChanged('show_history_panel')}
             ></ha-switch>
-          </ha-formfield>
+            <span class="switch-label" @click=${this._labelClicked}>Show History Panel</span>
+          </div>
         </div>
 
         <div class="info">When enabled, a chart-line button appears in the footer. Tap it to expand a panel showing on-time % KPIs and a colour-coded day-by-day timeline.</div>
@@ -385,12 +413,13 @@ class MyRailCommuteCardEditor extends LitElement {
         <div class="section-header">Delay Repay</div>
 
         <div class="switches">
-          <ha-formfield label="Show Delay Repay Claims">
+          <div class="switch-row">
             <ha-switch
               .checked=${this._config.show_delay_repay === true}
               @change=${this._toggleChanged('show_delay_repay')}
             ></ha-switch>
-          </ha-formfield>
+            <span class="switch-label" @click=${this._labelClicked}>Show Delay Repay Claims</span>
+          </div>
         </div>
 
         <div class="info">When enabled, a cash-refund button with a badge appears in the footer, and late or cancelled trains get a "Claim" chip. Tap the button to review unclaimed journeys and mark them claimed or dismissed. Requires "Track Delay Repay claims" to be turned on in the integration options.</div>
@@ -399,12 +428,13 @@ class MyRailCommuteCardEditor extends LitElement {
         <div class="section-header">Leave By</div>
 
         <div class="switches">
-          <ha-formfield label="Show Leave By times">
+          <div class="switch-row">
             <ha-switch
               .checked=${this._config.show_leave_by === true}
               @change=${this._toggleChanged('show_leave_by')}
             ></ha-switch>
-          </ha-formfield>
+            <span class="switch-label" @click=${this._labelClicked}>Show Leave By times</span>
+          </div>
         </div>
 
         <div class="info">When enabled, a banner shows when you need to leave for the next train you can catch, with a countdown, and each train gets a "Leave by" chip. Requires "Leave by" to be turned on in the integration options.</div>
@@ -425,12 +455,13 @@ class MyRailCommuteCardEditor extends LitElement {
         </div>
 
         <div class="switches">
-          <ha-formfield label="Only Show When Disrupted">
+          <div class="switch-row">
             <ha-switch
               .checked=${this._config.only_show_disrupted === true}
               @change=${this._toggleChanged('only_show_disrupted')}
             ></ha-switch>
-          </ha-formfield>
+            <span class="switch-label" @click=${this._labelClicked}>Only Show When Disrupted</span>
+          </div>
         </div>
 
         <div class="option">

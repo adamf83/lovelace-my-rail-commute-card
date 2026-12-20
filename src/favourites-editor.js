@@ -44,6 +44,16 @@ class MyRailCommuteFavouritesCardEditor extends LitElement {
         appearance: none;
         box-sizing: border-box;
       }
+      .switch-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .switch-label {
+        flex: 1;
+        cursor: pointer;
+        color: var(--primary-text-color);
+      }
       .native-select-container::after {
         content: '';
         position: absolute;
@@ -56,6 +66,10 @@ class MyRailCommuteFavouritesCardEditor extends LitElement {
         pointer-events: none;
       }
     `;
+  }
+
+  _labelClicked(e) {
+    e.currentTarget.parentElement?.querySelector("ha-switch")?.click();
   }
 
   setConfig(config) {
@@ -109,76 +123,85 @@ class MyRailCommuteFavouritesCardEditor extends LitElement {
           ></ha-textfield>
         </div>
         <div class="option">
-          <ha-formfield label="Show header">
+          <div class="switch-row">
             <ha-switch
               .checked=${this._config.show_header !== false}
               @change=${(e) => this._update('show_header', e.target.checked)}
             ></ha-switch>
-          </ha-formfield>
+            <span class="switch-label" @click=${this._labelClicked}>Show header</span>
+          </div>
         </div>
         <div class="option">
-          <ha-formfield label="Show route">
+          <div class="switch-row">
             <ha-switch
               .checked=${this._config.show_route !== false}
               @change=${(e) => this._update('show_route', e.target.checked)}
             ></ha-switch>
-          </ha-formfield>
+            <span class="switch-label" @click=${this._labelClicked}>Show route</span>
+          </div>
         </div>
         <div class="option">
-          <ha-formfield label="Show platform">
+          <div class="switch-row">
             <ha-switch
               .checked=${this._config.show_platform !== false}
               @change=${(e) => this._update('show_platform', e.target.checked)}
             ></ha-switch>
-          </ha-formfield>
+            <span class="switch-label" @click=${this._labelClicked}>Show platform</span>
+          </div>
         </div>
         <div class="option">
-          <ha-formfield label="Show operator">
+          <div class="switch-row">
             <ha-switch
               .checked=${this._config.show_operator !== false}
               @change=${(e) => this._update('show_operator', e.target.checked)}
             ></ha-switch>
-          </ha-formfield>
+            <span class="switch-label" @click=${this._labelClicked}>Show operator</span>
+          </div>
         </div>
         <div class="option">
-          <ha-formfield label="Show delay / cancellation reason">
+          <div class="switch-row">
             <ha-switch
               .checked=${this._config.show_delay_reason !== false}
               @change=${(e) => this._update('show_delay_reason', e.target.checked)}
             ></ha-switch>
-          </ha-formfield>
+            <span class="switch-label" @click=${this._labelClicked}>Show delay / cancellation reason</span>
+          </div>
         </div>
         <div class="option">
-          <ha-formfield label="Show calling points">
+          <div class="switch-row">
             <ha-switch
               .checked=${this._config.show_calling_points === true}
               @change=${(e) => this._update('show_calling_points', e.target.checked)}
             ></ha-switch>
-          </ha-formfield>
+            <span class="switch-label" @click=${this._labelClicked}>Show calling points</span>
+          </div>
         </div>
         <div class="option">
-          <ha-formfield label="Show journey time">
+          <div class="switch-row">
             <ha-switch
               .checked=${this._config.show_journey_time === true}
               @change=${(e) => this._update('show_journey_time', e.target.checked)}
             ></ha-switch>
-          </ha-formfield>
+            <span class="switch-label" @click=${this._labelClicked}>Show journey time</span>
+          </div>
         </div>
         <div class="option">
-          <ha-formfield label="Show Leave By times">
+          <div class="switch-row">
             <ha-switch
               .checked=${this._config.show_leave_by === true}
               @change=${(e) => this._update('show_leave_by', e.target.checked)}
             ></ha-switch>
-          </ha-formfield>
+            <span class="switch-label" @click=${this._labelClicked}>Show Leave By times</span>
+          </div>
         </div>
         <div class="option">
-          <ha-formfield label="Status icons">
+          <div class="switch-row">
             <ha-switch
               .checked=${this._config.status_icons !== false}
               @change=${(e) => this._update('status_icons', e.target.checked)}
             ></ha-switch>
-          </ha-formfield>
+            <span class="switch-label" @click=${this._labelClicked}>Status icons</span>
+          </div>
         </div>
         <div class="option">
           <ha-textfield

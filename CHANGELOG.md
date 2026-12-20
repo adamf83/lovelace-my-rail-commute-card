@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+- Visual editor: toggle labels showed as blank on recent Home Assistant versions (`ha-formfield` no longer renders its `label`). Toggles now use their own label markup in both card editors
+
 ## [1.1.0] - 2026-12-20
 
 ### Added
