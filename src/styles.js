@@ -343,12 +343,6 @@ export const styles = css`
     color: var(--secondary-text-color, #757575);
   }
 
-  .leave-by-train {
-    margin-left: auto;
-    font-size: 0.85em;
-    color: var(--secondary-text-color, #757575);
-  }
-
   .leave-by-banner.soon {
     border-left-color: var(--status-minor-delay, #ff9800);
   }

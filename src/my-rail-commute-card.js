@@ -530,9 +530,9 @@ class MyRailCommuteCard extends TrainDetailsMixin(LitElement) {
         <ha-icon icon="${info.source === 'live' ? 'mdi:car-clock' : 'mdi:walk'}"></ha-icon>
         <span class="leave-by-text">
           Leave by <strong>${info.confirmed ? '' : '~'}${formatLeaveByTime(info.at, this._hass)}</strong>
+          ${info.departureTime ? html`for the <strong>${info.departureTime}</strong>` : ''}
           <span class="leave-by-countdown">${formatLeaveByCountdown(minutes)}</span>
         </span>
-        ${info.departureTime ? html`<span class="leave-by-train">for the ${info.departureTime}</span>` : ''}
       </div>
     `;
   }
