@@ -137,3 +137,31 @@ export function renderLeaveByChip(info, hass) {
     title="${leaveByTooltip(info)}"
   ><ha-icon icon="${info.source === 'live' ? 'mdi:car-clock' : 'mdi:walk'}"></ha-icon>Leave by ${info.confirmed ? '' : '~'}${formatLeaveByTime(info.at, hass)}</span>`;
 }
+
+/**
+ * "Leave by" section for the train details dialog.
+ * @param {Object|null} info - Result of parseLeaveBy
+ * @param {Object} [hass]
+ * @returns {import('lit').TemplateResult|string}
+ */
+export function renderLeaveByDetails(info, hass) {
+  if (!info) return '';
+  const minutes = leaveByMinutesUntil(info.at);
+  const field = (label, value) => html`
+    <div class="train-details-field">
+      <span class="field-label">${label}</span>
+      <span class="field-value copyable" title="Tap to copy">${value}</span>
+    </div>
+  `;
+  return html`
+    <div class="train-details-section">
+      <div class="train-details-section-title">Leave by</div>
+      <div class="train-details-grid">
+        ${field('Leave by', `${info.confirmed ? '' : '~'}${formatLeaveByTime(info.at, hass)}${minutes > 0 ? ` (${formatLeaveByCountdown(minutes)})` : ' (passed)'}`)}
+        ${info.travelMinutes != null ? field('Travel time', `${info.travelMinutes} min (${info.source === 'live' ? 'live' : 'fixed'})`) : ''}
+        ${info.bufferMinutes != null ? field('Buffer', `${info.bufferMinutes} min`) : ''}
+        ${info.departureTime ? field('Based on departure', `${info.departureTime}${info.confirmed ? '' : ' (scheduled, no new time given)'}`) : ''}
+      </div>
+    </div>
+  `;
+}

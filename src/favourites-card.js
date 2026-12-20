@@ -138,6 +138,13 @@ class MyRailCommuteFavouritesCard extends TrainDetailsMixin(LitElement) {
     return train;
   }
 
+  // Leave By reading for a favourite still to come, or null
+  _leaveByFor(fav) {
+    if (this.config.show_leave_by !== true) return null;
+    if (fav.state !== 'upcoming' && fav.state !== 'scheduled') return null;
+    return parseLeaveBy(this.hass?.states?.[leaveByFavouriteEntityId(this._baseName(), fav.scheduled_departure)]);
+  }
+
   _getTrainDetailsContext(train) {
     const entity = train.train_id ? this.hass?.states?.[train.train_id] : null;
     const attrs = this._getEntity()?.attributes || {};
@@ -155,6 +162,7 @@ class MyRailCommuteFavouritesCard extends TrainDetailsMixin(LitElement) {
       destLabel: attrs.destination_name || train.destination || '',
       statusText: label,
       statusClass: live ? cls : 'no-service',
+      leaveBy: this._leaveByFor(train),
     };
   }
 
@@ -286,10 +294,7 @@ class MyRailCommuteFavouritesCard extends TrainDetailsMixin(LitElement) {
     const showCallingPoints = this.config.show_calling_points === true && train.calling_points?.length;
     const showJourneyTime = this.config.show_journey_time === true && train.journey_duration;
     // Only a train still to come has a time to leave for
-    const leaveBy = this.config.show_leave_by === true
-      && (fav.state === 'upcoming' || fav.state === 'scheduled')
-      ? parseLeaveBy(this.hass?.states?.[leaveByFavouriteEntityId(this._baseName(), fav.scheduled_departure)])
-      : null;
+    const leaveBy = this._leaveByFor(fav);
 
     return html`
       <div

@@ -2067,6 +2067,7 @@ class MyRailCommuteCard extends TrainDetailsMixin(LitElement) {
     return {
       entity,
       rawAttrs: entity ? entity.attributes : train,
+      leaveBy: this.config.show_leave_by === true ? this._lb.byTrainId[train.train_id] : null,
       originLabel: train.origin || train.origin_name || this._origin || '',
       destLabel: this._isMultiDestination
         ? (train.destination || train.destination_name || '')

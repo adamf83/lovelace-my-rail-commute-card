@@ -369,6 +369,8 @@ tap_action:
 
 This is a card-drawn dialog, not Home Assistant's native more-info popup (that's still what the default `tap_action: more-info` opens). The train rows in this card are backed by "slot" sensors (e.g. `sensor.morning_commute_train_0` for "next train"), which get repointed to a different physical service as trains depart — the native dialog's history graph for a slot sensor mixes together unrelated trains and isn't useful here. The `train-details` dialog always reflects the train's current data instead, live-updating while it's open, and closes automatically if that train drops off the board (e.g. once it's departed and the list moves on).
 
+With [`show_leave_by`](#leave-by) on, a **Leave by** section shows the leave-by time with a countdown, the travel time (live or fixed), the buffer, and the departure it is based on. It appears for trains that have a Leave By sensor, and on the favourites card for favourites still to come.
+
 When the train is backed by a real sensor entity, a **View sensor history** link at the bottom of the dialog still opens Home Assistant's native history view for that entity, for anyone who wants it.
 
 ## Multi-Leg Connection Journeys

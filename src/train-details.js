@@ -8,13 +8,15 @@ import {
   getAdditionalTrainAttributes,
   getDisruptionReason,
 } from './utils.js';
+import { renderLeaveByDetails } from './leave-by.js';
 
 /**
  * Shared "Train details" dialog, used by both the main card and the
  * favourites card. The host class must declare a reactive `_trainDetailsTrain`
  * property and implement `_getTrainDetailsContext(train)`, returning
  * `{ entity, rawAttrs, originLabel, destLabel }` and may add `statusText` /
- * `statusClass` to override the status line.
+ * `statusClass` to override the status line, and `leaveBy` (a parsed Leave By
+ * sensor reading) to show a Leave by section.
  */
 export const TrainDetailsMixin = (Base) => class extends Base {
   disconnectedCallback() {
@@ -109,7 +111,7 @@ export const TrainDetailsMixin = (Base) => class extends Base {
     // onto it (see normalizeTrains) when there's no per-train entity to read.
     const {
       entity, rawAttrs, originLabel, destLabel,
-      statusText: statusTextOverride, statusClass: statusClassOverride,
+      statusText: statusTextOverride, statusClass: statusClassOverride, leaveBy,
     } = this._getTrainDetailsContext(train);
     const additional = getAdditionalTrainAttributes(rawAttrs);
 
@@ -190,6 +192,8 @@ export const TrainDetailsMixin = (Base) => class extends Base {
                 <div class="train-details-calling-points copyable" title="Tap to copy">${formatCallingPoints(train.calling_points, train.calling_points.length)}</div>
               </div>
             ` : ''}
+
+            ${renderLeaveByDetails(leaveBy, this._hass || this.hass)}
 
             ${additional.length ? html`
               <div class="train-details-section">
