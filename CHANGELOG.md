@@ -4,27 +4,19 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
-### Added
-- Train details dialog: a **Leave by** section (leave-by time with countdown, travel time and whether it is live or fixed, buffer, and the departure it is based on) for trains with a Leave By sensor, on both the main and favourites cards. Needs `show_leave_by: true`
-
-### Fixed
-- Visual editor: toggle labels showed as blank on recent Home Assistant versions (`ha-formfield` no longer renders its `label`). Toggles now use their own label markup in both card editors
-
-## [1.1.0] - 2026-12-20
+## [1.0.13] - 2026-12-20
 
 ### Added
 - Leave By support (opt-in via `show_leave_by`): a banner under the header counts down to the latest moment you can leave and still catch the next train you can catch, and each train gets a "Leave by HH:MM" chip (full, compact, board and next-only views, and leg 1 of multi-leg journeys). A car icon means a live travel-time sensor is in use, a walking icon the fixed time, a `~` and dashed border mean the board gave no new time, and a struck-through chip means the time has passed. The favourites card gets the same chip via its own `show_leave_by` option. Needs Leave by turned on in the integration options
+- Train details dialog: a **Leave by** section (leave-by time with countdown, travel time and whether it is live or fixed, buffer, and the departure it is based on) for trains with a Leave By sensor, on both the main and favourites cards. Needs `show_leave_by: true`
 - Visual editor toggles for `show_leave_by` in both cards
-
-## [1.0.14] - 2026-11-29
-
-### Added
 - Delay Repay panel: a whole-commute **Claim all** / **Dismiss all** action next to the outstanding count, for when claims build up across many different departure times rather than one repeating service (for example a frequent all-day route). It fetches the full outstanding list from the integration rather than just the latest 30 shown in the panel, so it clears every outstanding claim (and, for Dismiss all, every in-progress delay) for the commute in one click - not only the ones currently visible (refs adamf83/my-rail-commute issue 221)
-
-## [1.0.13] - 2026-11-29
 
 ### Changed
 - Delay Repay panel: **Dismiss all** on a service group now also clears that service's in-progress ("in progress - claimable once the journey has finished") delays, not just its frozen claims, so it dismisses every outstanding delay against the service in one action. **Claim all** stays limited to frozen claims, since a live delay isn't claimable until it finishes. A service with only in-progress delays (no frozen claims yet) now gets a group header too, once it has more than one (refs adamf83/my-rail-commute issue 221)
+
+### Fixed
+- Visual editor: toggle labels showed as blank on recent Home Assistant versions (`ha-formfield` no longer renders its `label`). Toggles now use their own label markup in both card editors
 
 ## [1.0.12] - 2026-11-29
 
