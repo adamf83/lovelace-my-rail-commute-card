@@ -23,7 +23,7 @@ export class MrcBoard extends LitElement {
 
   static styles = [tokens, base, boardStyles, css`
     :host { display: block; }
-    .board { background: var(--b-bg); color: var(--b-amber); padding: 18px 16px 14px; display: flex; flex-direction: column; min-height: 100%; font-size: calc(1.9rem * var(--mrc-scale)); line-height: 1.1; }
+    .board { background: var(--b-bg); color: var(--b-amber); padding: 18px 16px 14px; display: flex; flex-direction: column; min-height: 100%; font-size: calc(1.65rem * var(--mrc-scale)); line-height: 1.1; }
     .station { text-align: center; font-size: calc(2.6rem * var(--mrc-scale)); text-transform: uppercase; letter-spacing: 0.04em; padding-bottom: 10px; border-bottom: 1px solid var(--b-line); margin-bottom: 8px; }
     .leg { margin: 10px 0 2px; color: var(--b-dim); font-size: 1.5rem; text-transform: uppercase; }
     .train { padding: 10px 0; min-height: var(--mrc-touch); cursor: pointer; border-bottom: 1px solid var(--b-line); }

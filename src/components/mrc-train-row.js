@@ -15,6 +15,7 @@ export class MrcTrainRow extends LitElement {
     leaveBy: { type: Object },
     claimable: { type: Boolean },
     showDestination: { type: Boolean },
+    statusOverride: { type: Object }, // favourites: departed / later today / not running
     timeZone: { type: String },
   };
 
@@ -34,7 +35,7 @@ export class MrcTrainRow extends LitElement {
     if (!t) return nothing;
     const cfg = this.config;
     const compact = this.mode === 'compact';
-    const status = describeStatus(t);
+    const status = this.statusOverride || describeStatus(t);
     const delayed = !t.is_cancelled && hasClock(t.expected_departure) && formatTime(t.expected_departure) !== formatTime(t.scheduled_departure);
     const reason = cfg.show_delay_reason !== false && !compact ? getDisruptionReason(t) : '';
     const changed = cfg.platform_change_highlight !== false && t.platform_changed === true;

@@ -1,0 +1,9 @@
+# Hero view (the default in v2): "do I need to leave now?"
+type: custom:my-rail-commute-card
+entity: sensor.morning_commute_summary
+show_leave_by: true            # the ring counts down to when you need to leave
+show_history_panel: true       # tap the chart button for the month heat grid
+history_bands:
+  good: 99
+  ok: 95
+long_gap_minutes: 30

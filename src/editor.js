@@ -192,10 +192,12 @@ class MyRailCommuteCardEditor extends LitElement {
           <span class="native-select-label">View Mode</span>
           <div class="native-select-container">
             <select @change=${this._viewChanged}>
-              <option value="full" ?selected=${(this._config.view || 'full') === 'full'}>Full View</option>
-              <option value="compact" ?selected=${(this._config.view || 'full') === 'compact'}>Compact View</option>
-              <option value="next-only" ?selected=${(this._config.view || 'full') === 'next-only'}>Next Train Only</option>
-              <option value="board" ?selected=${(this._config.view || 'full') === 'board'}>Departure Board</option>
+              <option value="hero" ?selected=${(this._config.view || 'hero') === 'hero'}>Hero (countdown)</option>
+              <option value="line" ?selected=${(this._config.view || 'hero') === 'line'}>Line (route map)</option>
+              <option value="board" ?selected=${(this._config.view || 'hero') === 'board'}>Departure Board</option>
+              <option value="compact" ?selected=${(this._config.view || 'hero') === 'compact'}>Compact</option>
+              <option value="next-only" ?selected=${(this._config.view || 'hero') === 'next-only'}>Next Train Only</option>
+              <option value="full" ?selected=${(this._config.view || 'hero') === 'full'}>Full (hero + all trains)</option>
             </select>
           </div>
           <div class="info">Choose how to display train information</div>
@@ -249,6 +251,22 @@ class MyRailCommuteCardEditor extends LitElement {
               @change=${this._toggleChanged('show_last_updated')}
             ></ha-switch>
             <span class="switch-label" @click=${this._labelClicked}>Show Last Updated Time</span>
+          </div>
+
+          <div class="switch-row">
+            <ha-switch
+              .checked=${this._config.platform_change_highlight !== false}
+              @change=${this._toggleChanged('platform_change_highlight')}
+            ></ha-switch>
+            <span class="switch-label" @click=${this._labelClicked}>Highlight Platform Changes</span>
+          </div>
+
+          <div class="switch-row">
+            <ha-switch
+              .checked=${this._config.show_reliability_chips !== false}
+              @change=${this._toggleChanged('show_reliability_chips')}
+            ></ha-switch>
+            <span class="switch-label" @click=${this._labelClicked}>Show Reliability Chips (hero)</span>
           </div>
 
           <div class="switch-row">
@@ -405,7 +423,16 @@ class MyRailCommuteCardEditor extends LitElement {
                 <option value="30" ?selected=${(this._config.history_days || 7) === 30}>Last 30 days</option>
               </select>
             </div>
-            <div class="info">Number of days shown in the day-by-day timeline.</div>
+            <div class="info">Number of days shown in the heat grid.</div>
+          </div>
+          <div class="option">
+            <ha-textfield label="Good band: on-time % at or above" type="number" min="1" max="100" step="0.5"
+              .value=${String(this._config.history_bands?.good ?? 99)} @input=${this._bandChanged('good')}></ha-textfield>
+          </div>
+          <div class="option">
+            <ha-textfield label="OK band: on-time % at or above" type="number" min="1" max="100" step="0.5"
+              .value=${String(this._config.history_bands?.ok ?? 95)} @input=${this._bandChanged('ok')}></ha-textfield>
+            <div class="info">Days below the OK band are marked as poor. Defaults 99 and 95.</div>
           </div>
         ` : ''}
 
@@ -437,7 +464,26 @@ class MyRailCommuteCardEditor extends LitElement {
           </div>
         </div>
 
+        ${this._config.show_leave_by === true ? html`<div class="switches"><div class="switch-row">
+            <ha-switch .checked=${this._config.leave_by_countdown !== false} @change=${this._toggleChanged('leave_by_countdown')}></ha-switch>
+            <span class="switch-label" @click=${this._labelClicked}>Count down to Leave By (hero ring)</span>
+          </div></div>` : ''}
+
         <div class="info">When enabled, a banner shows when you need to leave for the next train you can catch, with a countdown, and each train gets a "Leave by" chip. Requires "Leave by" to be turned on in the integration options.</div>
+
+        <!-- Hero & Line -->
+        <div class="section-header">Hero & Line</div>
+
+        <div class="option">
+          <ha-textfield label="Warn when the next train is more than (minutes) later" type="number" min="5" max="240"
+            .value=${String(this._config.long_gap_minutes ?? 30)} @input=${this._longGapChanged}></ha-textfield>
+        </div>
+
+        <div class="option">
+          <ha-textfield label="Line view: extra stops to highlight (comma separated)"
+            .value=${(this._config.line_highlight_stops || []).join(', ')} @input=${this._highlightChanged}></ha-textfield>
+          <div class="info">Interchanges and other stops to emphasise on the route map, e.g. East Croydon. Origin, destination and connection stations are always highlighted.</div>
+        </div>
 
         <!-- Advanced Options -->
         <div class="section-header">Advanced Options</div>
@@ -510,6 +556,18 @@ class MyRailCommuteCardEditor extends LitElement {
             ></ha-textfield>
           </div>
         ` : ''}
+
+        <div class="option">
+          <span class="native-select-label">Double-tap Action</span>
+          <div class="native-select-container">
+            <select @change=${this._doubleTapChanged}>
+              <option value="none" ?selected=${(this._config.double_tap_action?.action || 'none') === 'none'}>None</option>
+              <option value="more-info" ?selected=${this._config.double_tap_action?.action === 'more-info'}>Show More Info</option>
+              <option value="train-details" ?selected=${this._config.double_tap_action?.action === 'train-details'}>Train Details</option>
+              <option value="refresh" ?selected=${this._config.double_tap_action?.action === 'refresh'}>Refresh Data</option>
+            </select>
+          </div>
+        </div>
 
         <div class="option">
           <span class="native-select-label">Hold Action</span>
@@ -653,6 +711,39 @@ class MyRailCommuteCardEditor extends LitElement {
       ...this._config,
       hold_action: { action: ev.target.value }
     };
+    this._fireConfigChanged();
+  }
+
+  _bandChanged(key) {
+    return (ev) => {
+      const v = parseFloat(ev.target.value);
+      if (!this._config || Number.isNaN(v)) return;
+      this._config = { ...this._config, history_bands: { good: 99, ok: 95, ...(this._config.history_bands || {}), [key]: v } };
+      this._fireConfigChanged();
+    };
+  }
+
+  _longGapChanged(ev) {
+    const v = parseInt(ev.target.value, 10);
+    if (!this._config || Number.isNaN(v)) return;
+    this._config = { ...this._config, long_gap_minutes: v };
+    this._fireConfigChanged();
+  }
+
+  _highlightChanged(ev) {
+    if (!this._config) return;
+    const list = ev.target.value.split(',').map((x) => x.trim()).filter(Boolean);
+    const next = { ...this._config, line_highlight_stops: list };
+    if (!list.length) delete next.line_highlight_stops;
+    this._config = next;
+    this._fireConfigChanged();
+  }
+
+  _doubleTapChanged(ev) {
+    if (!this._config) return;
+    const next = { ...this._config, double_tap_action: { action: ev.target.value } };
+    if (ev.target.value === 'none') delete next.double_tap_action;
+    this._config = next;
     this._fireConfigChanged();
   }
 

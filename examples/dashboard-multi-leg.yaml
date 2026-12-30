@@ -8,7 +8,7 @@
 type: custom:my-rail-commute-card
 entity: sensor.morning_commute_summary
 title: Morning Commute
-view: full                    # Options: full | compact | next-only | board
+view: hero                    # Options: hero | line | board | compact | next-only | full
 
 # Multi-leg specific display options
 show_connection_details: true       # Show times/buffer/summary on the connection row

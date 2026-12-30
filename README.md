@@ -10,32 +10,30 @@ A beautiful, feature-rich custom Lovelace card for Home Assistant that displays 
 
 ## Features
 
-✨ **Multiple View Modes**
-- **Full View**: Complete train information with all details
-- **Compact View**: Space-efficient layout for mobile dashboards
-- **Next-Only View**: Focus on the immediate next train
-- **Departure Board View**: Classic UK station board aesthetic
+🚆 **Answers "do I need to leave now?"** (new in v2)
+- **Hero view** (the default): a countdown ring to your departure (or to *Leave by* when enabled), the departure time, platform, operator, status and arrival time on a panel that is green, amber or red by status. The following train sits underneath, with a warning when the gap is long, plus today / 7-day / 30-day on-time chips
+- **Line view**: calling points as a vertical route map with the origin, destination, connection stations and any stops you choose highlighted. The moving train marker is interpolated from the timetable and always labelled as an estimate
+- **Departure board**: amber dot-matrix board with scrolling "Calling at" and a live clock. The dot-matrix font is embedded in the card, so nothing is downloaded at runtime
+- **Compact**, **next-only** and **full** (hero for the first train plus all the rest as rows) views, restyled to match
+- **Reliability history**: month heat grid with the headline 30-day on-time %, best and worst day, and configurable bands (99%+, 95-99%, under 95% by default) with a clear no-data state
+- Platform changes are highlighted, the Delay Repay banner appears only when something is claimable, and no platform, no trains, unavailable sensors and trains after midnight are all handled
 
-🎨 **Beautiful Design**
-- Mimics real railway station departure boards
-- Auto, light, and dark theme support
-- Customizable colors for each status
-- Smooth animations and transitions
-- Responsive design for all screen sizes
+🎨 **Design**
+- Mobile-first (about 390px), works in sections view and on tablets
+- Follows your Home Assistant theme in light and dark, with optional per-status colours
+- Status is never conveyed by colour alone (icon and words), 44px touch targets, honours reduced motion
+- Re-renders only when the entities it shows change
 
 ⚙️ **Highly Customizable**
 - Show/hide any information (platform, operator, calling points, delay reasons)
 - Filter trains by delay time or disruption status
-- Adjustable font sizes
-- Compact height mode
-- Custom tap, hold, and double-tap actions
+- Adjustable font sizes and compact height
+- Tap, hold and double-tap actions
 
 📱 **Interactive**
-- Tap to view more information
-- Hold to refresh data
-- Visual feedback on interactions
+- Tap a train for details (tap any value to copy it), hold to refresh
 - **Toggle between outbound and return journeys** with one tap (auto-detected)
-- **Reliability statistics panel** with on-time rates and delay trends (tap the chart icon)
+- Leave By, Delay Repay claims and reliability history built in
 
 🔁 **Multi-Leg Connection Journeys**
 - Automatically switches to a leg-by-leg layout for routes with a change of train
@@ -104,7 +102,7 @@ entity: sensor.morning_commute_summary
 
 # Display Options
 title: Morning Commute
-view: full                    # Options: full | compact | next-only | board
+view: hero                    # Options: hero | line | board | compact | next-only | full
 theme: auto                   # Options: auto | light | dark
 show_header: true
 show_route: true
@@ -139,7 +137,18 @@ double_tap_action:
 
 # Statistics / History Panel
 show_history_panel: false     # Enable reliability stats toggle in footer
-history_days: 7               # Days to show in panel (max 30)
+history_days: 30              # Days in the heat grid (max 30)
+history_bands:                # On-time % thresholds for the heat grid
+  good: 99
+  ok: 95
+
+# Hero / Line (new in v2)
+leave_by_countdown: true      # Count down to Leave By instead of departure (needs show_leave_by)
+platform_change_highlight: true
+show_reliability_chips: true
+long_gap_minutes: 30          # Warn when the next train is this much later
+line_highlight_stops:         # Extra stops to emphasise on the line view
+  - East Croydon
 
 # Advanced
 disruption_entity: binary_sensor.morning_commute_severe_disruption
@@ -193,24 +202,40 @@ colors:
 
 ## View Modes
 
-### Full View
+`view` defaults to **hero** when unset. Existing configurations that set `view: full | compact | next-only | board` keep working; `full` now means a hero for the first train followed by every remaining train as a row.
 
-The default view showing all train information with complete details.
+### Hero View (default)
 
 ```yaml
 type: custom:my-rail-commute-card
 entity: sensor.morning_commute_summary
-view: full
 ```
 
-**Perfect for:**
-- Desktop dashboards
-- Detailed monitoring
-- Full information display
+Countdown ring, big departure time, platform, operator, status and arrival on a status-coloured panel, then the following train, a long-gap warning and on-time chips. With `show_leave_by: true` the ring counts down to when you need to leave.
+
+### Line View
+
+```yaml
+type: custom:my-rail-commute-card
+entity: sensor.morning_commute_summary
+view: line
+line_highlight_stops:
+  - East Croydon
+```
+
+A vertical route map for the selected train (tabs choose the train). Origin, destination, multi-leg connection stations and `line_highlight_stops` are emphasised. There is no built-in list of interchanges: you choose them. The integration publishes calling point names but no live position or per-stop times, so the train marker is a **timetable estimate** and is labelled as one.
+
+### Departure Board
+
+```yaml
+type: custom:my-rail-commute-card
+entity: sensor.morning_commute_summary
+view: board
+```
+
+Amber dot-matrix on black, with a scrolling "Calling at" line (static text with reduced motion or `show_animations: false`) and a live clock. The train details dialog uses the same style in this view.
 
 ### Compact View
-
-Space-efficient layout showing essential information only.
 
 ```yaml
 type: custom:my-rail-commute-card
@@ -219,42 +244,28 @@ view: compact
 compact_height: true
 ```
 
-**Perfect for:**
-- Mobile dashboards
-- Limited screen space
-- Quick glance information
+Dense rows for small spaces.
 
 ### Next-Only View
-
-Shows only the next departing train with full details.
 
 ```yaml
 type: custom:my-rail-commute-card
 entity: sensor.morning_commute_summary
 view: next-only
-show_calling_points: true
 font_size: large
 ```
 
-**Perfect for:**
-- Focus on immediate departure
-- Glanceable displays
-- Wall-mounted tablets
+Just the hero panel for the next train (one per leg on multi-leg routes). Good for wall-mounted tablets.
 
-### Departure Board View
-
-Classic UK railway station board aesthetic with monospace font.
+### Full View
 
 ```yaml
 type: custom:my-rail-commute-card
 entity: sensor.morning_commute_summary
-view: board
+view: full
 ```
 
-**Perfect for:**
-- Authentic station board look
-- Retro aesthetic
-- Public displays
+The hero for the first train plus all remaining trains as rows.
 
 ## Route Toggling & Statistics
 
@@ -592,21 +603,35 @@ The built file will be in `dist/my-rail-commute-card.js`.
    ```
 4. Increment `v` parameter each time you update
 
+### Tests and demo page
+
+```bash
+npm test            # unit tests for time, countdown, status, history and config logic (node:test, no extra deps)
+npm run demo:build  # bundle the demo page
+npm run demo        # serve demo/ on http://localhost:8123
+```
+
+The demo page renders the real card with mock data for every state (on time, delayed, cancelled, platform change, no platform, no trains, unavailable, after midnight, long gap, Leave By, Delay Repay, multi-leg, multi-destination, no history, return journey, favourites). Useful URL parameters: `scenario=<name>`, `view=<view>`, `theme=light|dark`, `width=<px>`, `all=1` (every scenario), `single=1`.
+
 ### Project Structure
 
 ```
 lovelace-my-rail-commute-card/
 ├── src/
-│   ├── my-rail-commute-card.js    # Main card component
-│   ├── styles.js                   # CSS styles
-│   ├── editor.js                   # Visual editor
-│   └── utils.js                    # Helper functions
-├── dist/                           # Built files
-├── examples/                       # Example configurations
-├── screenshots/                    # Screenshots for docs
-├── package.json                    # Dependencies
-├── rollup.config.js               # Build config
-└── README.md                       # This file
+│   ├── my-rail-commute-card.js    # Main card (entry point)
+│   ├── favourites-card.js         # Favourites card
+│   ├── editor.js, favourites-editor.js
+│   ├── store.js                   # entities -> view model, re-render gating
+│   ├── gestures.js                # tap / hold / double-tap
+│   ├── core/                      # Pure logic (time, status, countdown, history, config, trains...)
+│   ├── components/                # Small Lit components (hero, ring, line, board, dialog...)
+│   ├── styles/                    # Design tokens, base and board styles
+│   └── assets/                    # Embedded dot-matrix font (SIL OFL) and licence
+├── tests/                         # Unit tests
+├── demo/                          # Local demo page with mock data
+├── dist/                          # Built files
+├── examples/                      # Example configurations
+└── rollup.config.js               # Build config
 ```
 
 ## Contributing
