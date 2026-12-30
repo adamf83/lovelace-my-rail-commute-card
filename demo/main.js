@@ -29,7 +29,7 @@ function mount(host, name, overrides = {}) {
   const tag = sc.config.type.replace('custom:', '');
   const card = document.createElement(tag);
   card.setConfig({ ...sc.config, ...overrides });
-  card.hass = makeHass(sc, log);
+  card.hass = makeHass(sc, log, (new URLSearchParams(location.search).get('theme') || 'dark') === 'dark');
   host.appendChild(card);
   return card;
 }

@@ -41,6 +41,7 @@ export const DEFAULTS = Object.freeze({
   show_connection_details: true,
   show_non_catchable_indicator: true,
   // New in v2
+  show_reliability_chips: true,
   leave_by_countdown: true,
   platform_change_highlight: true,
   history_bands: { good: 99, ok: 95 },

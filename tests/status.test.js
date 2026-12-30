@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   getStatusClass, getStatusText, getBoardStatus, describeStatus, getDisruptionReason,
-  disruptionSeverity, filterTrains, sortTrains, getGroupStatus, describeConnection,
+  disruptionSeverity, liveState, filterTrains, sortTrains, getGroupStatus, describeConnection,
 } from '../src/core/status.js';
 
 const t = (o) => ({ scheduled_departure: '08:00', expected_departure: '08:00', delay_minutes: 0, ...o });
@@ -86,4 +86,25 @@ test('group status and connection descriptors', () => {
   assert.equal(getGroupStatus([t({})]), 'normal');
   assert.equal(describeConnection('Missed Connection').tone, 'bad');
   assert.equal(describeConnection('whatever').tone, 'muted');
+});
+
+test('liveState uses next_update with a grace period', () => {
+  const now = new Date('2026-12-20T22:35:00Z');
+  const next = new Date(now.getTime() + 60000).toISOString();
+  assert.deepEqual(liveState({ lastUpdated: now.toISOString(), nextUpdate: next }, now), { kind: 'live', label: 'Live' });
+  // overdue by 1 minute is still live (grace), by 5 minutes is stale
+  const overdue1 = new Date(now.getTime() - 60000).toISOString();
+  assert.equal(liveState({ lastUpdated: overdue1, nextUpdate: overdue1 }, now).kind, 'live');
+  const overdue5 = new Date(now.getTime() - 5 * 60000).toISOString();
+  const s = liveState({ lastUpdated: overdue5, nextUpdate: overdue5 }, now);
+  assert.equal(s.kind, 'stale');
+  assert.equal(s.label, 'Updated 5 min ago');
+});
+
+test('liveState fallbacks: last_updated age, offline, unknown', () => {
+  const now = new Date('2026-12-20T22:35:00Z');
+  assert.equal(liveState({ lastUpdated: new Date(now - 10 * 60000).toISOString() }, now).kind, 'live');
+  assert.equal(liveState({ lastUpdated: new Date(now - 90 * 60000).toISOString() }, now).label, 'Updated 1h ago');
+  assert.equal(liveState({ available: false }, now).label, 'Offline');
+  assert.deepEqual(liveState({}, now), { kind: 'unknown', label: '' });
 });

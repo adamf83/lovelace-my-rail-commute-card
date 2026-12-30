@@ -55,21 +55,22 @@ function history() {
   return { days };
 }
 
-function summaryState(trains, extra = {}) {
+function summaryState(trains, extra = {}, now = DEMO_NOW) {
   return {
     entity_id: SUMMARY,
     state: trains.length ? `${trains.length} trains` : 'No trains',
     attributes: {
       origin: 'WHY', origin_name: 'Whyteleafe', destination: 'LBG', destination_name: 'London Bridge',
       all_trains: trains,
-      last_updated: DEMO_NOW.toISOString(),
+      last_updated: now.toISOString(),
+      next_update: new Date(now.getTime() + 120000).toISOString(),
       on_time_pct_today: 100, on_time_pct_7day: 99.4, on_time_pct_30day: 98.4,
       avg_delay_7day: 3,
       best_day: { date: '2026-12-01', on_time_pct: 100 },
       worst_day: { date: '2026-12-20', on_time_pct: 88.8 },
       ...extra,
     },
-    last_updated: DEMO_NOW.toISOString(),
+    last_updated: now.toISOString(),
   };
 }
 
@@ -202,17 +203,25 @@ export function buildScenario(name) {
   if (!def) throw new Error(`Unknown scenario: ${name}`);
   const s = def.build();
   if (def.patch) def.patch(s);
+  const now = def.now || DEMO_NOW;
+  for (const st of Object.values(s.states)) {
+    if (st.attributes && st.attributes.next_update) {
+      st.attributes.last_updated = now.toISOString();
+      st.attributes.next_update = new Date(now.getTime() + 120000).toISOString();
+      st.last_updated = now.toISOString();
+    }
+  }
   return { ...s, now: def.now || DEMO_NOW, note: def.note };
 }
 
 /** A hass-shaped object for the scenario. Service calls are logged. */
-export function makeHass(scenario, log = () => {}) {
+export function makeHass(scenario, log = () => {}, dark = true) {
   return {
     states: scenario.states,
     entities: { [`sensor.${BASE}_delay_repay_claims`]: { config_entry_id: 'abc123' } },
     config: { time_zone: 'Europe/London' },
     locale: { language: 'en-GB' },
-    themes: { darkMode: true },
+    themes: { darkMode: dark },
     callService: async (domain, service, data) => { log('callService', domain, service, data); },
     callWS: async (msg) => { log('callWS', msg); return { response: { claims: [] } }; },
   };

@@ -162,3 +162,30 @@ export function sortTrains(trains, now = new Date()) {
     })
     .map((x) => x.t);
 }
+
+/**
+ * Freshness of the data, for the header indicator. The integration publishes
+ * `next_update` (it polls every 2-15 minutes depending on time of day), so
+ * "Live" means we are not overdue for an update by more than a grace period.
+ * Falls back to the age of `last_updated` when `next_update` is missing.
+ * @returns {{kind:'live'|'stale'|'offline'|'unknown', label:string}}
+ */
+export function liveState({ lastUpdated, nextUpdate, available = true } = {}, now = new Date()) {
+  if (!available) return { kind: 'offline', label: 'Offline' };
+  const last = lastUpdated ? new Date(lastUpdated) : null;
+  const next = nextUpdate ? new Date(nextUpdate) : null;
+  const lastOk = last && !Number.isNaN(last.getTime());
+  const nextOk = next && !Number.isNaN(next.getTime());
+  const GRACE = 2 * 60000;
+  const FALLBACK = 20 * 60000;
+
+  let fresh;
+  if (nextOk) fresh = now.getTime() <= next.getTime() + GRACE;
+  else if (lastOk) fresh = now.getTime() - last.getTime() <= FALLBACK;
+  else return { kind: 'unknown', label: '' };
+
+  if (fresh) return { kind: 'live', label: 'Live' };
+  if (!lastOk) return { kind: 'stale', label: 'Out of date' };
+  const mins = Math.max(1, Math.floor((now.getTime() - last.getTime()) / 60000));
+  return { kind: 'stale', label: mins < 60 ? `Updated ${mins} min ago` : `Updated ${Math.floor(mins / 60)}h ago` };
+}

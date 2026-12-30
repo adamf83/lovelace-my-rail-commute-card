@@ -109,3 +109,25 @@ test('relevantEntityIds and entitiesChanged drive selective re-rendering', () =>
   assert.equal(entitiesChanged(ids, a, { states: { ...a.states, 'sensor.m_commute_summary': {} } }), true);
   assert.equal(entitiesChanged(ids, null, a), true);
 });
+
+import { ordinal, buildStops, markerPosition } from '../src/core/trains.js';
+
+test('ordinal', () => {
+  assert.deepEqual([1, 2, 3, 4, 11, 12, 13, 21, 22, 101, 111].map(ordinal), ['1st', '2nd', '3rd', '4th', '11th', '12th', '13th', '21st', '22nd', '101st', '111th']);
+});
+
+test('buildStops: origin, calling points, destination, no duplicates, key stops', () => {
+  const s = buildStops({ origin: 'Whyteleafe', destination: 'London Bridge', calling: ['Kenley', 'East Croydon', 'London Bridge'], highlight: new Set(['east croydon']) });
+  assert.deepEqual(s.map((x) => x.name), ['Whyteleafe', 'Kenley', 'East Croydon', 'London Bridge']);
+  assert.deepEqual(s.map((x) => x.key), [true, false, true, true]);
+  assert.equal(s[0].role, 'origin');
+  assert.equal(s[3].role, 'destination');
+  assert.equal(buildStops({ origin: 'A', destination: 'B', calling: [] }).length, 2);
+});
+
+test('markerPosition maps progress onto the stop list', () => {
+  assert.equal(markerPosition(0.5, 5), 2);
+  assert.equal(markerPosition(0, 5), 0);
+  assert.equal(markerPosition(null, 5), null);
+  assert.equal(markerPosition(0.5, 1), null);
+});

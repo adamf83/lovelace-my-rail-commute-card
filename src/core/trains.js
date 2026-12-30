@@ -211,3 +211,32 @@ export function highlightedStops({ origin, destination, connections = [], extra 
   extra.forEach(add);
   return set;
 }
+
+/** 1 -> "1st", 2 -> "2nd", 11 -> "11th" */
+export function ordinal(n) {
+  const v = n % 100;
+  if (v >= 11 && v <= 13) return `${n}th`;
+  return `${n}${({ 1: 'st', 2: 'nd', 3: 'rd' })[n % 10] || 'th'}`;
+}
+
+/**
+ * Stops for the line map: origin, calling points, destination. A bare list of
+ * station names has no times, so none are shown here.
+ * @returns {Array<{name:string, role:'origin'|'stop'|'destination'|'change', key:boolean}>}
+ */
+export function buildStops({ origin, destination, calling = [], highlight = new Set() }) {
+  const key = (n) => highlight.has(String(n || '').trim().toLowerCase());
+  const stops = [];
+  if (origin) stops.push({ name: origin, role: 'origin', key: true });
+  const mid = (calling || []).filter((n) => n && String(n).trim().toLowerCase() !== String(destination || '').trim().toLowerCase()
+    && String(n).trim().toLowerCase() !== String(origin || '').trim().toLowerCase());
+  mid.forEach((n) => stops.push({ name: n, role: 'stop', key: key(n) }));
+  if (destination) stops.push({ name: destination, role: 'destination', key: true });
+  return stops;
+}
+
+/** Position of the estimated-train marker on a list of n stops, as 0..n-1 (fractional), or null. */
+export function markerPosition(progress, stopCount) {
+  if (progress == null || stopCount < 2) return null;
+  return Math.max(0, Math.min(1, progress)) * (stopCount - 1);
+}
