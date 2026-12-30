@@ -21,7 +21,7 @@ export class MrcBanners extends LitElement {
     now: { type: Object },
     timeZone: { type: String },
   };
-  static styles = [tokens, base, css`:host { display: block; } .chev { margin-left: auto; color: var(--mrc-text-2); } .count { font-variant-numeric: tabular-nums; }`];
+  static styles = [tokens, base, css`:host { display: block; } .banner { margin-bottom: var(--mrc-gap); } .banner + .banner { margin-top: calc(var(--mrc-gap) * -0.5); } .chev { margin-left: auto; color: var(--mrc-text-2); } .count { font-variant-numeric: tabular-nums; }`];
 
   _disruption() {
     const d = this.disruption;
