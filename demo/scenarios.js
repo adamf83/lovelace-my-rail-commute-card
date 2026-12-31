@@ -196,6 +196,17 @@ export const SCENARIOS = {
       { scheduled_departure: '23:55', state: 'not_running' },
     ];
     return s; } },
+  'favourites-hero': { note: 'Favourites card, hero layout', card: 'favourites', build: () => {
+    const s = withBasics([next()]);
+    s.config = { type: 'custom:my-rail-commute-favourites-card', entity: SUMMARY, view: 'hero' };
+    s.states[SUMMARY].attributes.favourite_trains = [
+      { scheduled_departure: '07:42', state: 'departed', delay_minutes: 2, platform: '2', operator: 'Southern' },
+      { scheduled_departure: '08:15', state: 'cancelled', is_cancelled: true, operator: 'Southern', cancellation_reason: 'A train crew shortage' },
+      { scheduled_departure: '23:00', expected_departure: '23:00', state: 'upcoming', delay_minutes: 0, platform: '1', operator: 'Southern', calling_points: CALLING },
+      { scheduled_departure: '23:36', state: 'scheduled' },
+      { scheduled_departure: '23:55', state: 'not_running' },
+    ];
+    return s; } },
 };
 
 export function buildScenario(name) {

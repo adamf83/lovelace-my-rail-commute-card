@@ -7,8 +7,10 @@ import { baseName, leaveByFavouriteEntityId } from './core/entities.js';
 import { normalizeTrains } from './core/trains.js';
 import { describeStatus } from './core/status.js';
 import { parseLeaveBy } from './core/leaveby.js';
+import { pickHeroFavourite } from './core/favourites.js';
 import { GestureHandler } from './gestures.js';
 import './components/mrc-train-row.js';
+import './components/mrc-hero.js';
 import './components/mrc-dialog.js';
 import './favourites-editor.js';
 
@@ -74,6 +76,7 @@ class MyRailCommuteFavouritesCard extends LitElement {
       show_calling_points: config.show_calling_points === true,
       show_journey_time: config.show_journey_time === true,
       entity: config.entity,
+      view: config.view === 'hero' ? 'hero' : 'list',
       title: config.title,
       tap_action: config.tap_action,
       hold_action: config.hold_action,
@@ -188,7 +191,16 @@ class MyRailCommuteFavouritesCard extends LitElement {
     }
     const attrs = entity.attributes;
     const cfg = this.config;
-    return this._shell(html`<div class="list">${favs.map((fav) => {
+    let heroEntry = null;
+    if (cfg.view === 'hero') {
+      heroEntry = pickHeroFavourite(favs.map((fav) => ({ fav, train: this._train(fav), leaveBy: this._leaveBy(fav) })), this._now, { showLeaveBy: cfg.show_leave_by === true });
+    }
+    const hero = cfg.view !== 'hero' ? nothing : heroEntry
+      ? html`<mrc-hero .train="${heroEntry.train}" .following="${null}" .hideFollowing="${true}" .config="${cfg}" .now="${this._now}" .leaveBy="${heroEntry.leaveBy}"
+          .stats="${null}" .claimable="${false}" timeZone="${this._tz()}" .showDestination="${!!(heroEntry.fav.destination && heroEntry.fav.destination !== attrs.destination_name)}"></mrc-hero>`
+      : html`<div class="state" role="status"><ha-icon icon="mdi:check-all"></ha-icon><div class="title">No more favourites today</div><div>Your favourite trains have all gone or aren't running.</div></div>`;
+    const rows = heroEntry ? favs.filter((f) => f !== heroEntry.fav) : favs;
+    return this._shell(html`${hero}<div class="list">${rows.map((fav) => {
       const t = this._train(fav);
       const st = describeFavourite(fav);
       const live = fav.state === 'upcoming' || fav.state === 'cancelled';
