@@ -4,8 +4,35 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-30
+
+A from-scratch redesign. Existing YAML keeps working: same card types, options and defaults. Every feature from 1.x is kept.
+
+### Added
+- **Hero view** (new default): countdown ring, big departure time, platform, operator, status and arrival on a status-coloured panel; the following train, a warning for long gaps (`long_gap_minutes`) and on-time chips for today / 7 days / 30 days (`show_reliability_chips`)
+- **Line view**: calling points as a vertical route map highlighting the origin, destination, multi-leg connection stations and `line_highlight_stops`. The moving train marker is a timetable estimate and is labelled as such
+- **Departure board**: amber dot-matrix style, scrolling "Calling at", live clock. The VT323 font (SIL OFL 1.1) is embedded, nothing is downloaded at runtime
+- **History panel**: month heat grid with headline on-time %, best and worst day, `history_bands` (default 99 / 95), and a no-data state
+- Platform change highlighting (`platform_change_highlight`). The summary sensor's `all_trains` does not yet carry `platform_changed`, so the card also detects changes itself between updates (refs adamf83/my-rail-commute issue 229)
+- `leave_by_countdown`: the hero counts down to Leave By when Leave By is enabled
+- Train details dialog redesigned for every view and both cards; tap any value to copy it with a visible "Copied" confirmation; the dialog uses the amber board style in the board view
+- Sections view support (`getGridOptions`), 44px touch targets, reduced-motion support
+- Unit tests (`npm test`) and a local demo page with mock data for every state (`npm run demo`)
+- Visual editor: new view choices, double-tap action, history bands, long-gap and highlighted stops
+
 ### Changed
-- Leave By banner: the train it is for now sits in the main text ("Leave by **15:26** for the **15:46** in 6 min") instead of small grey text at the far right, so it no longer reads as belonging to the row directly beneath it
+- `view` defaults to `hero` when unset. `view: full` is now the hero for the first train plus every remaining train as rows
+- Favourites card restyled to match
+- The card re-renders only when entities it displays change, and uses one minute-aligned timer instead of per-element timers
+- **Breaking for card-mod users:** the internal DOM and CSS class names changed, so card-mod styles targeting v1 internals need updating. The `--custom-*-color` variables and the `colors` option still work
+- Heat grid bands now default to 99% / 95% (previously fixed colour thresholds)
+
+### Fixed
+- Leave By lookup for leg trains in multi-leg journeys used the wrong entity id (`leg_0_`, now `leg_1_`)
+- `double_tap_action` was documented but never ran; it now works. Press-and-hold now also works with a mouse, not only touch
+
+### Notes
+- `refresh_interval`, `auto_refresh`, `card_style` and `show_service_type` were never used in 1.x. They are still accepted and ignored
 
 ## [1.0.13] - 2026-12-20
 

@@ -1,0 +1,53 @@
+import { LitElement, html, css, svg } from 'lit';
+
+/**
+ * Countdown ring. `fraction` (0..1) is how much of the ring is still filled.
+ * The centre shows the number and a unit; an accessible name describes it.
+ */
+export class MrcRing extends LitElement {
+  static properties = {
+    fraction: { type: Number },
+    label: { type: String },
+    unit: { type: String },
+    description: { type: String },
+    icon: { type: String }, // replaces the number (e.g. cancelled)
+    urgent: { type: Boolean },
+  };
+
+  static styles = css`
+    :host { display: block; width: 100%; aspect-ratio: 1; max-width: 190px; }
+    .wrap { position: relative; width: 100%; height: 100%; }
+    svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+    .track { stroke: color-mix(in srgb, var(--tone-fg, currentColor) 22%, transparent); }
+    .arc { stroke: var(--tone-fg, currentColor); stroke-linecap: round; transition: stroke-dashoffset 0.8s ease; }
+    :host([urgent]) .arc { animation: pulse 1.6s ease-in-out infinite; }
+    @keyframes pulse { 50% { opacity: 0.55; } }
+    .centre { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; line-height: 1; }
+    .num { font-size: calc(var(--ring-num, 3.4rem) * var(--mrc-scale, 1)); font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.03em; }
+    .num.long { font-size: calc(2.2rem * var(--mrc-scale, 1)); }
+    .unit { margin-top: 4px; font-size: calc(1rem * var(--mrc-scale, 1)); color: var(--mrc-text-2, inherit); }
+    ha-icon { --mdc-icon-size: 56px; color: var(--tone-fg); }
+  `;
+
+  render() {
+    const R = 52;
+    const C = 2 * Math.PI * R;
+    const f = Math.max(0, Math.min(1, Number(this.fraction) || 0));
+    const long = String(this.label || '').length > 3;
+    return html`
+      <div class="wrap" role="img" aria-label="${this.description || ''}">
+        ${svg`<svg viewBox="0 0 120 120" aria-hidden="true">
+          <circle class="track" cx="60" cy="60" r="${R}" fill="none" stroke-width="11"></circle>
+          <circle class="arc" cx="60" cy="60" r="${R}" fill="none" stroke-width="11"
+            stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - f)}"></circle>
+        </svg>`}
+        <div class="centre" aria-hidden="true">
+          ${this.icon
+            ? html`<ha-icon icon="${this.icon}"></ha-icon>`
+            : html`<span class="num ${long ? 'long' : ''}">${this.label}</span>${this.unit ? html`<span class="unit">${this.unit}</span>` : ''}`}
+        </div>
+      </div>
+    `;
+  }
+}
+customElements.define('mrc-ring', MrcRing);

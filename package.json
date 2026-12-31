@@ -1,13 +1,16 @@
 {
   "name": "my-rail-commute-card",
-  "version": "1.0.13",
+  "version": "2.0.0",
   "description": "A custom Lovelace card for Home Assistant that displays My Rail Commute departure information",
   "type": "module",
   "main": "dist/my-rail-commute-card.js",
   "scripts": {
     "build": "rollup -c",
     "watch": "rollup -c -w",
-    "dev": "rollup -c -w"
+    "dev": "rollup -c -w",
+    "test": "node --test \"tests/*.test.js\"",
+    "demo:build": "rollup -c rollup.demo.config.js",
+    "demo": "npm run demo:build && node demo/serve.js"
   },
   "keywords": [
     "home-assistant",
@@ -19,16 +22,17 @@
   "author": "",
   "license": "MIT",
   "dependencies": {
-    "lit": "^3.0.0",
-    "custom-card-helpers": "^1.9.0"
+    "custom-card-helpers": "^1.9.0",
+    "lit": "^3.0.0"
   },
   "devDependencies": {
-    "rollup": "^4.0.0",
-    "@rollup/plugin-terser": "^0.4.4",
-    "@rollup/plugin-node-resolve": "^15.0.0",
-    "@rollup/plugin-commonjs": "^25.0.0",
-    "@rollup/plugin-babel": "^6.0.0",
     "@babel/core": "^7.23.0",
-    "@babel/preset-env": "^7.23.0"
+    "@babel/preset-env": "^7.23.0",
+    "@mdi/js": "^7.4.47",
+    "@rollup/plugin-babel": "^6.0.0",
+    "@rollup/plugin-commonjs": "^25.0.0",
+    "@rollup/plugin-node-resolve": "^15.0.0",
+    "@rollup/plugin-terser": "^0.4.4",
+    "rollup": "^4.0.0"
   }
 }

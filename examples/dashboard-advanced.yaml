@@ -6,7 +6,7 @@ entity: sensor.morning_commute_summary
 
 # Display Options
 title: Morning Commute
-view: full                    # Options: full | compact | next-only | board
+view: hero                    # Options: hero | line | board | compact | next-only | full
 theme: auto                   # Options: auto | light | dark
 show_header: true
 show_route: true

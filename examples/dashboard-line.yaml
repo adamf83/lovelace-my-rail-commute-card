@@ -1,0 +1,6 @@
+# Line view: calling points as a route map
+type: custom:my-rail-commute-card
+entity: sensor.morning_commute_summary
+view: line
+line_highlight_stops:          # interchanges you care about (origin and destination are always highlighted)
+  - East Croydon

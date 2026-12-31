@@ -137,27 +137,27 @@ npm run build
 npm run watch
 ```
 
-Output: `dist/my-rail-commute-card.js` (42KB minified)
+Output: `dist/my-rail-commute-card.js` (single bundled file)
 
 ## View Modes Preview
 
-### Full View
-Shows all trains with complete details, platform, operator, status, and delay reasons.
+### Hero View (default)
+Countdown ring to your departure, big departure time, platform, status and arrival, the following train, and on-time chips. Turns green, amber or red with the status.
 
-### Compact View
-Space-efficient showing just time, platform, and status. Perfect for mobile.
-
-### Next-Only View
-Large display of the next departing train with all details. Great for glanceable info.
+### Line View
+Calling points as a vertical route map. Highlight interchanges with `line_highlight_stops`. The moving train marker is a timetable estimate.
 
 ### Departure Board View
-Classic UK station board with monospace font and amber text on dark background.
+Amber dot-matrix station board with scrolling "Calling at" and a live clock.
+
+### Compact, Next-Only and Full Views
+Dense rows, a single hero panel, or the hero plus every remaining train.
 
 ## Configuration Highlights
 
 **Most Used Options:**
 - `entity` - Your summary sensor (required)
-- `view` - full | compact | next-only | board
+- `view` - hero (default) | line | board | compact | next-only | full
 - `show_platform` - Show platform numbers
 - `show_operator` - Show train operator
 - `show_calling_points` - Show station stops
