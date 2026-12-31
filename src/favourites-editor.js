@@ -123,6 +123,15 @@ class MyRailCommuteFavouritesCardEditor extends LitElement {
           ></ha-textfield>
         </div>
         <div class="option">
+          <span class="native-select-label">Layout</span>
+          <div class="native-select-container">
+            <select @change=${(e) => this._update('view', e.target.value === 'hero' ? 'hero' : undefined)}>
+              <option value="list" ?selected=${this._config.view !== 'hero'}>List</option>
+              <option value="hero" ?selected=${this._config.view === 'hero'}>Hero (next favourite + list)</option>
+            </select>
+          </div>
+        </div>
+        <div class="option">
           <div class="switch-row">
             <ha-switch
               .checked=${this._config.show_header !== false}

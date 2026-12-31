@@ -22,7 +22,7 @@ A from-scratch redesign. Existing YAML keeps working: same card types, options a
 
 ### Changed
 - `view` defaults to `hero` when unset. `view: full` is now the hero for the first train plus every remaining train as rows
-- Favourites card restyled to match
+- Favourites card restyled to match, with an optional hero layout (`view: hero`): the next favourite you can still catch (by Leave By when enabled, otherwise by the clock) gets the hero panel, the rest stay as rows
 - The card re-renders only when entities it displays change, and uses one minute-aligned timer instead of per-element timers
 - **Breaking for card-mod users:** the internal DOM and CSS class names changed, so card-mod styles targeting v1 internals need updating. The `--custom-*-color` variables and the `colors` option still work
 - Heat grid bands now default to 99% / 95% (previously fixed colour thresholds)

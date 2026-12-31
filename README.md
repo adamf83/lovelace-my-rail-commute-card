@@ -349,6 +349,7 @@ It needs a My Rail Commute integration version with favourite trains. Enter the 
 type: custom:my-rail-commute-favourites-card
 entity: sensor.morning_commute_summary
 title: My usual trains   # optional
+view: list               # optional: list (default) | hero
 show_platform: true      # optional, default true
 show_operator: true      # optional, default true
 show_header: true        # optional, default true
@@ -364,6 +365,8 @@ tap_action:              # optional, default train-details (also more-info, url,
 hold_action:             # optional, default refresh (also more-info, none)
   action: refresh
 ```
+
+**Hero layout:** with `view: hero` the next favourite you can still catch gets the full hero panel (countdown ring, status, platform, Leave By), and the rest stay underneath as rows. With `show_leave_by: true` the pick is the first favourite whose Leave By time hasn't passed; otherwise it's the first that hasn't departed. When none are left today the card says so. Favourites carry no arrival time, so the hero omits it.
 
 Tapping a row opens the same [train details dialog](#train-details-dialog) as the main card. Calling points, arrival times, journey time and delay reasons need a My Rail Commute integration version that includes them in `favourite_trains` (newer than the first favourites release); older versions simply omit those fields.
 
